@@ -1,0 +1,966 @@
+
+const NOME_SISTEMA = 'Baú de Saber';
+const EMAIL_MASTER = 'lucasmjesus.93@gmail.com';
+const PROPRIEDADE_PLANILHA = 'BAU_DE_SABER_PLANILHA_ID';
+
+/* =====================================================
+   ACESSO E FUNÇÕES GERAIS
+===================================================== */
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle(NOME_SISTEMA)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function obterPlanilha_() {
+  const id = PropertiesService.getScriptProperties()
+    .getProperty(PROPRIEDADE_PLANILHA);
+
+  if (!id) {
+    throw new Error('Banco de dados não configurado.');
+  }
+
+  return SpreadsheetApp.openById(id);
+}
+
+function obterEmailAtual_() {
+  const email = Session.getActiveUser().getEmail();
+
+  if (!email) {
+    throw new Error(
+      'Não foi possível identificar sua Conta Google nesta sessão. ' +
+      'Verifique a implantação do aplicativo.'
+    );
+  }
+
+  return String(email).trim().toLowerCase();
+}
+
+function valorAtivo_(valor) {
+  return valor === true ||
+    ['TRUE', 'SIM', '1'].includes(String(valor).trim().toUpperCase());
+}
+
+function gerarId_() {
+  return Utilities.getUuid();
+}
+
+function obterUsuarioAtual_() {
+  const email = obterEmailAtual_();
+  const aba = obterPlanilha_().getSheetByName('Usuários');
+
+  if (!aba) throw new Error('A aba Usuários não foi encontrada.');
+
+  const dados = aba.getDataRange().getValues();
+
+  const registro = dados.slice(1).find(linha =>
+    String(linha[2] || '').trim().toLowerCase() === email &&
+    valorAtivo_(linha[4])
+  );
+
+  if (!registro) {
+    throw new Error(
+      'Seu e-mail (' + email + ') não está cadastrado como usuário ativo.'
+    );
+  }
+
+  return {
+    id: String(registro[0]),
+    nome: String(registro[1] || 'Usuário'),
+    email: email,
+    perfil: String(registro[3] || 'ALUNO').toUpperCase()
+  };
+}
+
+function usuarioPodeAdministrar_(usuario) {
+  return usuario.email === EMAIL_MASTER ||
+    ['MASTER', 'ADMIN', 'TREINADOR'].includes(usuario.perfil);
+}
+
+function exigirAdministrador_() {
+  const usuario = obterUsuarioAtual_();
+
+  if (!usuarioPodeAdministrar_(usuario)) {
+    throw new Error('Você não possui permissão para executar esta ação.');
+  }
+
+  return usuario;
+}
+
+function obterContextoInicial() {
+  const usuario = obterUsuarioAtual_();
+
+  return {
+    usuario: usuario,
+    administrador: usuarioPodeAdministrar_(usuario)
+  };
+}
+
+function obterAba_(nome) {
+  const aba = obterPlanilha_().getSheetByName(nome);
+  if (!aba) throw new Error('A aba "' + nome + '" não foi encontrada.');
+  return aba;
+}
+
+function localizarLinhaPorId_(aba, id) {
+  const dados = aba.getDataRange().getValues();
+
+  for (let i = 1; i < dados.length; i++) {
+    if (String(dados[i][0]) === String(id)) {
+      return i + 1;
+    }
+  }
+
+  return -1;
+}
+
+/* =====================================================
+   CONFIGURAÇÃO INICIAL
+   NÃO EXECUTAR NOVAMENTE
+===================================================== */
+
+function configurarBaudeSaber() {
+  const propriedades = PropertiesService.getScriptProperties();
+  let id = propriedades.getProperty(PROPRIEDADE_PLANILHA);
+  let planilha;
+
+  if (id) {
+    planilha = SpreadsheetApp.openById(id);
+  } else {
+    planilha = SpreadsheetApp.create('Baú de Saber - Banco de Dados');
+    propriedades.setProperty(PROPRIEDADE_PLANILHA, planilha.getId());
+  }
+
+  const estruturas = {
+    'Usuários': [
+      'ID', 'Nome', 'Email', 'Perfil', 'Ativo', 'Criado em'
+    ],
+    'Treinamentos': [
+      'ID', 'Título', 'Descrição', 'Categoria', 'Ativo',
+      'Criado por', 'Criado em'
+    ],
+    'Aulas': [
+      'ID', 'Treinamento ID', 'Título', 'Conteúdo', 'Ordem',
+      'Ativo', 'Módulo', 'Versão do conteúdo', 'Criado em'
+    ],
+    'Progresso': [
+      'ID', 'Email do aluno', 'Treinamento ID',
+      'Aula ID', 'Status', 'Atualizado em'
+    ]
+  };
+
+  Object.entries(estruturas).forEach(([nome, cabecalhos]) => {
+    let aba = planilha.getSheetByName(nome);
+
+    if (!aba) aba = planilha.insertSheet(nome);
+
+    if (aba.getLastRow() === 0) {
+      aba.getRange(1, 1, 1, cabecalhos.length)
+        .setValues([cabecalhos]);
+    } else {
+      cabecalhos.forEach((titulo, indice) => {
+        const celula = aba.getRange(1, indice + 1);
+        if (!celula.getValue()) celula.setValue(titulo);
+      });
+    }
+
+    aba.setFrozenRows(1);
+    aba.getRange(1, 1, 1, cabecalhos.length).setFontWeight('bold');
+    aba.autoResizeColumns(1, cabecalhos.length);
+  });
+
+  return planilha.getUrl();
+}
+
+function cadastrarAdministradorMaster() {
+  const aba = obterAba_('Usuários');
+  const dados = aba.getDataRange().getValues();
+
+  for (let i = 1; i < dados.length; i++) {
+    if (String(dados[i][2] || '').trim().toLowerCase() === EMAIL_MASTER) {
+      aba.getRange(i + 1, 4).setValue('MASTER');
+      aba.getRange(i + 1, 5).setValue(true);
+      return 'Administrador master atualizado.';
+    }
+  }
+
+  aba.appendRow([
+    gerarId_(), 'Administrador Master', EMAIL_MASTER,
+    'MASTER', true, new Date()
+  ]);
+
+  return 'Administrador master cadastrado.';
+}
+
+/* =====================================================
+   TREINAMENTOS — CONSULTA
+===================================================== */
+
+function listarTreinamentos() {
+  const abaT = obterAba_('Treinamentos');
+  const abaA = obterAba_('Aulas');
+
+  const treinamentos = abaT.getDataRange().getValues().slice(1);
+  const aulas = abaA.getDataRange().getValues().slice(1);
+
+  return treinamentos
+    .filter(t => t[0] && valorAtivo_(t[4]))
+    .map(t => ({
+      id: String(t[0]),
+      titulo: String(t[1] || ''),
+      descricao: String(t[2] || ''),
+      categoria: String(t[3] || 'Geral'),
+      quantidadeAulas: aulas.filter(a =>
+        String(a[1]) === String(t[0]) && valorAtivo_(a[5])
+      ).length
+    }));
+}
+
+function listarTreinamentosAdministracao() {
+  exigirAdministrador_();
+
+  const abaT = obterAba_('Treinamentos');
+  const abaA = obterAba_('Aulas');
+
+  const treinamentos = abaT.getDataRange().getValues().slice(1);
+  const aulas = abaA.getDataRange().getValues().slice(1);
+
+  return treinamentos
+    .filter(t => t[0])
+    .map(t => ({
+      id: String(t[0]),
+      titulo: String(t[1] || ''),
+      descricao: String(t[2] || ''),
+      categoria: String(t[3] || 'Geral'),
+      ativo: valorAtivo_(t[4]),
+      quantidadeAulas: aulas.filter(a =>
+        String(a[1]) === String(t[0]) && valorAtivo_(a[5])
+      ).length,
+      totalAulas: aulas.filter(a =>
+        String(a[1]) === String(t[0])
+      ).length
+    }));
+}
+
+/* =====================================================
+   TREINAMENTOS — CADASTRO, EDIÇÃO E STATUS
+===================================================== */
+
+function cadastrarTreinamento(dados) {
+  exigirAdministrador_();
+
+  if (!dados || !String(dados.titulo || '').trim() ||
+      !String(dados.descricao || '').trim()) {
+    throw new Error('Preencha o título e a descrição.');
+  }
+
+  const titulo = String(dados.titulo).trim();
+  const descricao = String(dados.descricao).trim();
+  const categoria = String(dados.categoria || 'Geral').trim();
+
+  if (titulo.length > 150 || descricao.length > 2000) {
+    throw new Error('O título ou a descrição ultrapassou o limite permitido.');
+  }
+
+  const usuario = obterUsuarioAtual_();
+  const id = gerarId_();
+
+  obterAba_('Treinamentos').appendRow([
+    id, titulo, descricao, categoria, true, usuario.email, new Date()
+  ]);
+
+  return { sucesso: true, mensagem: 'Treinamento cadastrado.', id: id };
+}
+
+function editarTreinamento(dados) {
+  exigirAdministrador_();
+
+  if (!dados || !dados.id || !String(dados.titulo || '').trim()) {
+    throw new Error('Informe o treinamento e seu título.');
+  }
+
+  const aba = obterAba_('Treinamentos');
+  const linha = localizarLinhaPorId_(aba, dados.id);
+
+  if (linha < 0) throw new Error('Treinamento não encontrado.');
+
+  const titulo = String(dados.titulo).trim();
+  const descricao = String(dados.descricao || '').trim();
+  const categoria = String(dados.categoria || 'Geral').trim();
+
+  if (titulo.length > 150 || descricao.length > 2000) {
+    throw new Error('O título ou a descrição ultrapassou o limite permitido.');
+  }
+
+  aba.getRange(linha, 2, 1, 3)
+    .setValues([[titulo, descricao, categoria]]);
+
+  return { sucesso: true, mensagem: 'Treinamento atualizado.' };
+}
+
+function alterarStatusTreinamento(id, ativo) {
+  exigirAdministrador_();
+
+  const aba = obterAba_('Treinamentos');
+  const linha = localizarLinhaPorId_(aba, id);
+
+  if (linha < 0) throw new Error('Treinamento não encontrado.');
+
+  aba.getRange(linha, 5).setValue(Boolean(ativo));
+
+  return {
+    sucesso: true,
+    mensagem: ativo ? 'Treinamento reativado.' : 'Treinamento arquivado.'
+  };
+}
+
+function excluirTreinamento(id) {
+  exigirAdministrador_();
+
+  const aba = obterAba_('Treinamentos');
+  const linha = localizarLinhaPorId_(aba, id);
+
+  if (linha < 0) throw new Error('Treinamento não encontrado.');
+
+  // Exclusão lógica: preserva treinamentos, aulas e histórico.
+  aba.getRange(linha, 5).setValue(false);
+
+  return {
+    sucesso: true,
+    mensagem: 'Treinamento excluído do catálogo. Os dados foram preservados.'
+  };
+}
+
+function duplicarTreinamento(id) {
+  exigirAdministrador_();
+
+  const abaT = obterAba_('Treinamentos');
+  const abaA = obterAba_('Aulas');
+
+  const linha = localizarLinhaPorId_(abaT, id);
+  if (linha < 0) throw new Error('Treinamento não encontrado.');
+
+  const original = abaT.getRange(linha, 1, 1, 7).getValues()[0];
+  const novoId = gerarId_();
+  const usuario = obterUsuarioAtual_();
+
+  abaT.appendRow([
+    novoId,
+    String(original[1]) + ' (cópia)',
+    original[2],
+    original[3],
+    true,
+    usuario.email,
+    new Date()
+  ]);
+
+  const aulas = abaA.getDataRange().getValues().slice(1)
+    .filter(a => String(a[1]) === String(id));
+
+  const novasAulas = aulas.map(a => [
+    gerarId_(),
+    novoId,
+    a[2],
+    a[3],
+    a[4],
+    valorAtivo_(a[5]),
+    a[6],
+    a[7] || 1,
+    new Date()
+  ]);
+
+  if (novasAulas.length) {
+    abaA.getRange(
+      abaA.getLastRow() + 1, 1, novasAulas.length, 9
+    ).setValues(novasAulas);
+  }
+
+  return {
+    sucesso: true,
+    mensagem: 'Treinamento duplicado com suas aulas.',
+    id: novoId
+  };
+}
+
+/* =====================================================
+   TREINAMENTO E CONTEÚDO PARA ALUNO
+===================================================== */
+
+function obterTreinamentoParaAluno(treinamentoId) {
+  if (!treinamentoId) throw new Error('Treinamento não informado.');
+
+  const abaT = obterAba_('Treinamentos');
+  const abaA = obterAba_('Aulas');
+
+  const treinamento = abaT.getDataRange().getValues().slice(1).find(t =>
+    String(t[0]) === String(treinamentoId) && valorAtivo_(t[4])
+  );
+
+  if (!treinamento) throw new Error('Treinamento não encontrado ou inativo.');
+
+  const aulas = abaA.getDataRange().getValues().slice(1)
+    .filter(a =>
+      String(a[1]) === String(treinamentoId) && valorAtivo_(a[5])
+    )
+    .sort((a, b) => Number(a[4] || 0) - Number(b[4] || 0));
+
+  const grupos = {};
+
+  aulas.forEach(a => {
+    const modulo = String(a[6] || 'Conteúdo geral');
+
+    if (!grupos[modulo]) {
+      grupos[modulo] = { titulo: modulo, aulas: [] };
+    }
+
+    grupos[modulo].aulas.push({
+      id: String(a[0]),
+      titulo: String(a[2] || ''),
+      ordem: Number(a[4] || 0)
+    });
+  });
+
+  return {
+    id: String(treinamento[0]),
+    titulo: String(treinamento[1] || ''),
+    descricao: String(treinamento[2] || ''),
+    categoria: String(treinamento[3] || 'Geral'),
+    totalAulas: aulas.length,
+    modulos: Object.values(grupos)
+  };
+}
+
+function obterConteudoAula(treinamentoId, aulaId) {
+  const aba = obterAba_('Aulas');
+  const dados = aba.getDataRange().getValues();
+
+  const aula = dados.slice(1).find(a =>
+    String(a[0]) === String(aulaId) &&
+    String(a[1]) === String(treinamentoId) &&
+    valorAtivo_(a[5])
+  );
+
+  if (!aula) throw new Error('Aula não encontrada ou indisponível.');
+
+  let conteudo;
+  try {
+    conteudo = JSON.parse(String(aula[3] || ''));
+  } catch (e) {
+    conteudo = String(aula[3] || '');
+  }
+
+  return {
+    id: String(aula[0]),
+    treinamentoId: String(aula[1]),
+    titulo: String(aula[2] || ''),
+    modulo: String(aula[6] || 'Conteúdo geral'),
+    conteudo: conteudo
+  };
+}
+
+/* =====================================================
+   GESTÃO DE AULAS
+===================================================== */
+
+function listarAulasAdministracao(treinamentoId) {
+  exigirAdministrador_();
+
+  const aulas = obterAba_('Aulas').getDataRange().getValues().slice(1);
+
+  return aulas
+    .filter(a => String(a[1]) === String(treinamentoId))
+    .sort((a, b) => Number(a[4] || 0) - Number(b[4] || 0))
+    .map(a => ({
+      id: String(a[0]),
+      titulo: String(a[2] || ''),
+      ordem: Number(a[4] || 0),
+      ativo: valorAtivo_(a[5]),
+      modulo: String(a[6] || 'Conteúdo geral')
+    }));
+}
+
+function alterarStatusAula(aulaId, ativo) {
+  exigirAdministrador_();
+
+  const aba = obterAba_('Aulas');
+  const linha = localizarLinhaPorId_(aba, aulaId);
+
+  if (linha < 0) throw new Error('Aula não encontrada.');
+
+  aba.getRange(linha, 6).setValue(Boolean(ativo));
+
+  return {
+    sucesso: true,
+    mensagem: ativo ? 'Aula reativada.' : 'Aula desativada.'
+  };
+}
+
+function editarAula(dados) {
+  exigirAdministrador_();
+
+  if (!dados || !dados.id || !String(dados.titulo || '').trim()) {
+    throw new Error('Informe o título da aula.');
+  }
+
+  const aba = obterAba_('Aulas');
+  const linha = localizarLinhaPorId_(aba, dados.id);
+
+  if (linha < 0) throw new Error('Aula não encontrada.');
+
+  const titulo = String(dados.titulo).trim();
+  const modulo = String(dados.modulo || 'Conteúdo geral').trim();
+
+  aba.getRange(linha, 3).setValue(titulo);
+  aba.getRange(linha, 7).setValue(modulo);
+
+  return { sucesso: true, mensagem: 'Aula atualizada.' };
+}
+
+function reordenarAula(aulaId, novaOrdem) {
+  exigirAdministrador_();
+
+  const ordem = Number(novaOrdem);
+  if (!Number.isFinite(ordem) || ordem < 1) {
+    throw new Error('Informe uma posição válida.');
+  }
+
+  const aba = obterAba_('Aulas');
+  const linha = localizarLinhaPorId_(aba, aulaId);
+
+  if (linha < 0) throw new Error('Aula não encontrada.');
+
+  aba.getRange(linha, 5).setValue(ordem);
+
+  return { sucesso: true, mensagem: 'Ordem da aula atualizada.' };
+}
+
+/* =====================================================
+   USUÁRIOS
+===================================================== */
+
+function cadastrarUsuario(dados) {
+  exigirAdministrador_();
+
+  if (!dados || !String(dados.nome || '').trim() ||
+      !String(dados.email || '').trim()) {
+    throw new Error('Informe o nome e o e-mail.');
+  }
+
+  const nome = String(dados.nome).trim();
+  const email = String(dados.email).trim().toLowerCase();
+  const perfil = String(dados.perfil || 'ALUNO').toUpperCase();
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error('Informe um e-mail válido.');
+  }
+
+  if (!['ALUNO', 'TREINADOR', 'ADMIN'].includes(perfil)) {
+    throw new Error('Perfil inválido.');
+  }
+
+  if (email === EMAIL_MASTER && perfil !== 'ADMIN') {
+    throw new Error('O administrador master não pode perder seu perfil.');
+  }
+
+  const aba = obterAba_('Usuários');
+  const dadosExistentes = aba.getDataRange().getValues();
+
+  const indice = dadosExistentes.findIndex((linha, i) =>
+    i > 0 && String(linha[2] || '').trim().toLowerCase() === email
+  );
+
+  if (indice > 0) {
+    aba.getRange(indice + 1, 2).setValue(nome);
+    aba.getRange(indice + 1, 4).setValue(perfil);
+    aba.getRange(indice + 1, 5).setValue(true);
+
+    return { sucesso: true, mensagem: 'Cadastro atualizado e ativado.' };
+  }
+
+  aba.appendRow([
+    gerarId_(), nome, email, perfil, true, new Date()
+  ]);
+
+  return { sucesso: true, mensagem: 'Usuário cadastrado.' };
+}
+
+function listarUsuariosAdministracao() {
+  exigirAdministrador_();
+
+  return obterAba_('Usuários').getDataRange().getValues().slice(1)
+    .filter(u => u[0])
+    .map(u => ({
+      id: String(u[0]),
+      nome: String(u[1] || ''),
+      email: String(u[2] || ''),
+      perfil: String(u[3] || 'ALUNO'),
+      ativo: valorAtivo_(u[4])
+    }));
+}
+
+function alterarStatusUsuario(id, ativo) {
+  exigirAdministrador_();
+
+  const aba = obterAba_('Usuários');
+  const linha = localizarLinhaPorId_(aba, id);
+
+  if (linha < 0) throw new Error('Usuário não encontrado.');
+
+  const email = String(aba.getRange(linha, 3).getValue())
+    .trim().toLowerCase();
+
+  if (email === EMAIL_MASTER && !ativo) {
+    throw new Error('O administrador master não pode ser desativado.');
+  }
+
+  aba.getRange(linha, 5).setValue(Boolean(ativo));
+
+  return {
+    sucesso: true,
+    mensagem: ativo ? 'Usuário ativado.' : 'Usuário desativado.'
+  };
+}
+
+function editarUsuario(dados) {
+  exigirAdministrador_();
+
+  if (!dados || !dados.id || !String(dados.nome || '').trim()) {
+    throw new Error('Informe o usuário e o nome.');
+  }
+
+  const aba = obterAba_('Usuários');
+  const linha = localizarLinhaPorId_(aba, dados.id);
+
+  if (linha < 0) throw new Error('Usuário não encontrado.');
+
+  const perfil = String(dados.perfil || 'ALUNO').toUpperCase();
+
+  if (!['ALUNO', 'TREINADOR', 'ADMIN'].includes(perfil)) {
+    throw new Error('Perfil inválido.');
+  }
+
+  const email = String(aba.getRange(linha, 3).getValue())
+    .trim().toLowerCase();
+
+  if (email === EMAIL_MASTER && perfil !== 'ADMIN') {
+    throw new Error('Não é possível alterar o perfil do administrador master.');
+  }
+
+  aba.getRange(linha, 2).setValue(String(dados.nome).trim());
+  aba.getRange(linha, 4).setValue(perfil);
+
+  return { sucesso: true, mensagem: 'Usuário atualizado.' };
+}
+
+/* =====================================================
+   PROGRESSO
+===================================================== */
+
+function registrarAulaConcluida(treinamentoId, aulaId) {
+  const usuario = obterUsuarioAtual_();
+  const abaAulas = obterAba_('Aulas');
+  const abaProgresso = obterAba_('Progresso');
+
+  const aula = abaAulas.getDataRange().getValues().slice(1).find(a =>
+    String(a[0]) === String(aulaId) &&
+    String(a[1]) === String(treinamentoId) &&
+    valorAtivo_(a[5])
+  );
+
+  if (!aula) throw new Error('Não foi possível localizar esta aula.');
+
+  const progresso = abaProgresso.getDataRange().getValues();
+
+  const jaConcluida = progresso.slice(1).some(p =>
+    String(p[1] || '').trim().toLowerCase() === usuario.email &&
+    String(p[2]) === String(treinamentoId) &&
+    String(p[3]) === String(aulaId) &&
+    String(p[4]).toUpperCase() === 'CONCLUIDA'
+  );
+
+  if (!jaConcluida) {
+    abaProgresso.appendRow([
+      gerarId_(), usuario.email, String(treinamentoId),
+      String(aulaId), 'CONCLUIDA', new Date()
+    ]);
+  }
+
+  return {
+    sucesso: true,
+    mensagem: jaConcluida
+      ? 'Esta aula já estava concluída.'
+      : 'Aula concluída. Seu progresso foi atualizado.'
+  };
+}
+
+function obterMeuProgresso() {
+  const usuario = obterUsuarioAtual_();
+  const planilha = obterPlanilha_();
+
+  const treinamentos = planilha.getSheetByName('Treinamentos')
+    .getDataRange().getValues().slice(1);
+
+  const aulas = planilha.getSheetByName('Aulas')
+    .getDataRange().getValues().slice(1);
+
+  const progresso = planilha.getSheetByName('Progresso')
+    .getDataRange().getValues().slice(1);
+
+  const ativos = treinamentos.filter(t => t[0] && valorAtivo_(t[4]));
+  const aulasAtivas = aulas.filter(a => a[0] && valorAtivo_(a[5]));
+
+  const concluidas = progresso.filter(p =>
+    String(p[1] || '').trim().toLowerCase() === usuario.email &&
+    String(p[4] || '').toUpperCase() === 'CONCLUIDA'
+  );
+
+  const idsConcluidos = new Set(concluidas.map(p => String(p[3])));
+
+  const totalAulas = aulasAtivas.length;
+  const totalConcluidas = aulasAtivas.filter(a =>
+    idsConcluidos.has(String(a[0]))
+  ).length;
+
+  const lista = ativos.map(t => {
+    const aulasT = aulasAtivas.filter(a => String(a[1]) === String(t[0]));
+    const feitas = aulasT.filter(a => idsConcluidos.has(String(a[0]))).length;
+    const total = aulasT.length;
+    const percentual = total ? Math.round(feitas / total * 100) : 0;
+
+    return {
+      id: String(t[0]),
+      titulo: String(t[1] || ''),
+      totalAulas: total,
+      aulasConcluidas: feitas,
+      percentual: percentual,
+      status: total === 0 ? 'Aguardando aulas' :
+        percentual === 100 ? 'Jornada concluída' :
+        feitas > 0 ? 'Em andamento' : 'Ainda não iniciado'
+    };
+  });
+
+  return {
+    totalTreinamentos: ativos.length,
+    aulasConcluidas: totalConcluidas,
+    totalAulas: totalAulas,
+    percentualGeral: totalAulas
+      ? Math.round(totalConcluidas / totalAulas * 100) : 0,
+    treinamentos: lista
+  };
+}
+
+/* =====================================================
+   IMPORTAÇÃO JSON
+===================================================== */
+
+function prepararEstruturaImportacao() {
+  exigirAdministrador_();
+
+  const aba = obterAba_('Aulas');
+  const cabecalhos = {
+    7: 'Módulo',
+    8: 'Versão do conteúdo',
+    9: 'Criado em'
+  };
+
+  Object.entries(cabecalhos).forEach(([coluna, titulo]) => {
+    const celula = aba.getRange(1, Number(coluna));
+    if (!celula.getValue()) celula.setValue(titulo);
+  });
+
+  aba.setFrozenRows(1);
+  return 'Estrutura de importação preparada.';
+}
+
+function interpretarConteudoJSON_(texto) {
+  if (!texto || typeof texto !== 'string') {
+    throw new Error('O arquivo está vazio.');
+  }
+
+  if (texto.length > 500000) {
+    throw new Error('O arquivo ultrapassou o limite de 500 KB.');
+  }
+
+  let dados;
+  try {
+    dados = JSON.parse(texto);
+  } catch (e) {
+    throw new Error('O arquivo não contém um JSON válido.');
+  }
+
+  if (!dados || Number(dados.schemaVersion) !== 1) {
+    throw new Error('Versão incompatível. Esperada: schemaVersion 1.');
+  }
+
+  if (!Array.isArray(dados.modules) || !dados.modules.length) {
+    throw new Error('O arquivo precisa conter pelo menos um módulo.');
+  }
+
+  let totalAulas = 0;
+
+  dados.modules.forEach((modulo, im) => {
+    const nome = String(modulo.title || '').trim();
+
+    if (!nome) throw new Error('O módulo ' + (im + 1) + ' está sem título.');
+
+    if (!Array.isArray(modulo.lessons) || !modulo.lessons.length) {
+      throw new Error('O módulo "' + nome + '" não possui aulas.');
+    }
+
+    modulo.lessons.forEach(aula => {
+      const titulo = String(aula.title || '').trim();
+
+      if (!titulo) throw new Error('Existe uma aula sem título.');
+      if (!Array.isArray(aula.objectives) || !aula.objectives.length) {
+        throw new Error('A aula "' + titulo + '" precisa de objetivos.');
+      }
+      if (!String(aula.introduction || '').trim()) {
+        throw new Error('A aula "' + titulo + '" precisa de introdução.');
+      }
+      if (!Array.isArray(aula.sections) || !aula.sections.length) {
+        throw new Error('A aula "' + titulo + '" precisa de seções.');
+      }
+
+      aula.sections.forEach(secao => {
+        if (!String(secao.heading || '').trim() ||
+            !String(secao.body || '').trim()) {
+          throw new Error('Existe uma seção incompleta na aula "' + titulo + '".');
+        }
+      });
+
+      const atividade = typeof aula.activity === 'string'
+        ? aula.activity
+        : aula.activity && aula.activity.description;
+
+      if (!String(atividade || '').trim()) {
+        throw new Error('A aula "' + titulo + '" precisa de atividade.');
+      }
+
+      if (!String(aula.summary || '').trim()) {
+        throw new Error('A aula "' + titulo + '" precisa de resumo.');
+      }
+
+      if (!aula.assessment ||
+          !Array.isArray(aula.assessment.questions) ||
+          !aula.assessment.questions.length) {
+        throw new Error('A aula "' + titulo + '" precisa de avaliação.');
+      }
+
+      aula.assessment.questions.forEach((q, i) => {
+        if (!String(q.question || '').trim() ||
+            !Array.isArray(q.options) || q.options.length < 2 ||
+            !Number.isInteger(q.correctAnswer) ||
+            q.correctAnswer < 0 ||
+            q.correctAnswer >= q.options.length ||
+            !String(q.explanation || '').trim()) {
+          throw new Error(
+            'Questão ' + (i + 1) + ' incompleta na aula "' + titulo + '".'
+          );
+        }
+      });
+
+      totalAulas++;
+    });
+  });
+
+  return {
+    schemaVersion: 1,
+    modules: dados.modules,
+    totalModulos: dados.modules.length,
+    totalAulas: totalAulas
+  };
+}
+
+function validarConteudoJSON(texto) {
+  exigirAdministrador_();
+
+  const dados = interpretarConteudoJSON_(texto);
+
+  return {
+    sucesso: true,
+    totalModulos: dados.totalModulos,
+    totalAulas: dados.totalAulas,
+    modulos: dados.modules.map(m => ({
+      titulo: m.title,
+      aulas: m.lessons.map(a => a.title)
+    }))
+  };
+}
+
+function importarConteudoJSON(treinamentoId, texto) {
+  exigirAdministrador_();
+
+  if (!treinamentoId) throw new Error('Selecione um treinamento.');
+
+  const dados = interpretarConteudoJSON_(texto);
+  const abaT = obterAba_('Treinamentos');
+  const abaA = obterAba_('Aulas');
+
+  const treinamento = abaT.getDataRange().getValues().slice(1).find(t =>
+    String(t[0]) === String(treinamentoId) && valorAtivo_(t[4])
+  );
+
+  if (!treinamento) throw new Error('Treinamento não encontrado ou inativo.');
+
+  prepararEstruturaImportacao();
+
+  const bloqueio = LockService.getScriptLock();
+  bloqueio.waitLock(30000);
+
+  try {
+    const existentes = abaA.getDataRange().getValues().slice(1);
+
+    let ordem = existentes
+      .filter(a => String(a[1]) === String(treinamentoId))
+      .reduce((maior, a) => Math.max(maior, Number(a[4]) || 0), 0) + 1;
+
+    const linhas = [];
+
+    dados.modules.forEach(modulo => {
+      modulo.lessons.forEach(aula => {
+        linhas.push([
+          gerarId_(),
+          String(treinamentoId),
+          String(aula.title).trim(),
+          JSON.stringify(aula),
+          ordem++,
+          true,
+          String(modulo.title),
+          1,
+          new Date()
+        ]);
+      });
+    });
+
+    abaA.getRange(
+      abaA.getLastRow() + 1, 1, linhas.length, 9
+    ).setValues(linhas);
+
+    return {
+      sucesso: true,
+      mensagem: 'Conteúdo importado com sucesso!',
+      treinamento: String(treinamento[1]),
+      totalModulos: dados.totalModulos,
+      totalAulas: dados.totalAulas
+    };
+  } finally {
+    bloqueio.releaseLock();
+  }
+}
+
+/* =====================================================
+   DIAGNÓSTICO
+===================================================== */
+
+function testarIdentidadeAdministrador() {
+  return Session.getActiveUser().getEmail() || 'IDENTIDADE_NAO_DISPONIVEL';
+}
+
+function podeGerenciarTreinamentos() {
+  try {
+    return usuarioPodeAdministrar_(obterUsuarioAtual_());
+  } catch (e) {
+    return false;
+  }
+}
