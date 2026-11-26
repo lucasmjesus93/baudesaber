@@ -1,0 +1,4 @@
+# Credenciais locais do Google clasp
+.clasprc.json
+.clasprc*
+node_modules/
