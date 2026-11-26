@@ -353,7 +353,7 @@
       <div class="actions">
         <button class="primary" onclick="mostrarAdminAba('treinamentos')">Treinamentos</button>
         <button class="secondary" onclick="mostrarAdminAba('conteudos')">Conteúdos</button>
-        <button class="secondary" onclick="mostrarAdminAba('usuarios')">Participantes</button>
+        <button id="btnAdminUsuarios" class="secondary" onclick="mostrarAdminAba('usuarios')">Participantes</button>
         <button class="secondary" onclick="mostrarAdminAba('importacao')">Importar JSON</button>
       </div>
 
@@ -483,6 +483,14 @@
   }
 
   function mostrarAdminAba(aba) {
+    if (aba === 'usuarios' &&
+        contexto &&
+        !['MASTER', 'ADMIN'].includes(contexto.usuario.perfil) &&
+        contexto.usuario.email !== 'lucasmjesus.93@gmail.com') {
+      alert('A gestão de participantes é restrita aos administradores.');
+      return;
+    }
+
     const ids = {
       treinamentos: 'adminTreinamentos',
       conteudos: 'adminConteudos',
@@ -507,6 +515,11 @@
 
       if (dados.administrador) {
         document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
+      }
+
+      if (!['MASTER', 'ADMIN'].includes(dados.usuario.perfil) &&
+          dados.usuario.email !== 'lucasmjesus.93@gmail.com') {
+        document.getElementById('btnAdminUsuarios').classList.add('hidden');
       }
 
       carregarCatalogo();
