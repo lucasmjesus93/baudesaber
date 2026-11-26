@@ -88,6 +88,17 @@ function exigirAdministrador_() {
   return usuario;
 }
 
+function exigirGestaoUsuarios_() {
+  const usuario = obterUsuarioAtual_();
+
+  if (usuario.email !== EMAIL_MASTER &&
+      !['MASTER', 'ADMIN'].includes(usuario.perfil)) {
+    throw new Error('A gestão de participantes é restrita aos administradores.');
+  }
+
+  return usuario;
+}
+
 function obterContextoInicial() {
   const usuario = obterUsuarioAtual_();
 
@@ -540,7 +551,7 @@ function reordenarAula(aulaId, novaOrdem) {
 ===================================================== */
 
 function cadastrarUsuario(dados) {
-  exigirAdministrador_();
+  exigirGestaoUsuarios_();
 
   if (!dados || !String(dados.nome || '').trim() ||
       !String(dados.email || '').trim()) {
@@ -586,7 +597,7 @@ function cadastrarUsuario(dados) {
 }
 
 function listarUsuariosAdministracao() {
-  exigirAdministrador_();
+  exigirGestaoUsuarios_();
 
   return obterAba_('Usuários').getDataRange().getValues().slice(1)
     .filter(u => u[0])
@@ -600,7 +611,7 @@ function listarUsuariosAdministracao() {
 }
 
 function alterarStatusUsuario(id, ativo) {
-  exigirAdministrador_();
+  exigirGestaoUsuarios_();
 
   const aba = obterAba_('Usuários');
   const linha = localizarLinhaPorId_(aba, id);
@@ -623,7 +634,7 @@ function alterarStatusUsuario(id, ativo) {
 }
 
 function editarUsuario(dados) {
-  exigirAdministrador_();
+  exigirGestaoUsuarios_();
 
   if (!dados || !dados.id || !String(dados.nome || '').trim()) {
     throw new Error('Informe o usuário e o nome.');
