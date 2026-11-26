@@ -7,449 +7,54 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <style>
-    :root {
-      --navy: #17243d;
-      --blue: #315d9b;
-      --blue-light: #eaf1fb;
-      --gold: #e6b84c;
-      --green: #27845c;
-      --red: #b84242;
-      --bg: #f4f6fa;
-      --white: #fff;
-      --text: #263247;
-      --muted: #718096;
-      --border: #e2e7ef;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, Helvetica, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    header {
-      background: var(--navy);
-      color: white;
-      padding: 20px 28px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      flex-wrap: wrap;
-    }
-
-    header h1 { margin: 0; font-size: 25px; }
-    header p { margin: 6px 0 0; color: #d2d9e5; }
-
-    .usuario-topo {
-      font-size: 13px;
-      color: #e3e9f2;
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 225px minmax(0, 1fr);
-      min-height: calc(100vh - 80px);
-    }
-
-    aside {
-      background: white;
-      border-right: 1px solid var(--border);
-      padding: 22px 14px;
-    }
-
-    .nav-btn {
-      display: block;
-      width: 100%;
-      text-align: left;
-      border: 0;
-      background: transparent;
-      padding: 13px 14px;
-      margin-bottom: 6px;
-      border-radius: 9px;
-      color: var(--text);
-      cursor: pointer;
-      font-size: 14px;
-    }
-
-    .nav-btn:hover, .nav-btn.active {
-      background: var(--blue-light);
-      color: var(--blue);
-      font-weight: bold;
-    }
-
-    main {
-      padding: 28px;
-      max-width: 1400px;
-      width: 100%;
-      margin: auto;
-    }
-
-    .view { display: none; }
-    .view.active { display: block; }
-
-    h2 { margin: 0 0 8px; color: var(--navy); }
-    h3 { color: var(--navy); }
-
-    .subtitulo {
-      color: var(--muted);
-      margin: 0 0 22px;
-      line-height: 1.5;
-    }
-
-    .card {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 20px;
-      margin-bottom: 18px;
-      box-shadow: 0 3px 12px rgba(20,35,60,.035);
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 16px;
-    }
-
-    .stat {
-      font-size: 29px;
-      font-weight: bold;
-      color: var(--blue);
-      margin-top: 8px;
-    }
-
-    .muted { color: var(--muted); font-size: 13px; }
-
-    button {
-      border: 0;
-      border-radius: 8px;
-      padding: 10px 15px;
-      cursor: pointer;
-      font-weight: bold;
-      font-size: 13px;
-    }
-
-    button:disabled { opacity: .55; cursor: not-allowed; }
-
-    .primary { background: var(--blue); color: white; }
-    .secondary { background: #e9eef6; color: var(--navy); }
-    .success { background: var(--green); color: white; }
-    .danger { background: #f9e9e9; color: var(--red); }
-    .gold { background: var(--gold); color: #382a0c; }
-
-    .actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 13px;
-    }
-
-    input, textarea, select {
-      display: block;
-      width: 100%;
-      border: 1px solid #ccd5e2;
-      border-radius: 8px;
-      padding: 11px;
-      margin: 7px 0 14px;
-      font: inherit;
-      background: white;
-      color: var(--text);
-    }
-
-    textarea { min-height: 110px; resize: vertical; }
-
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: bold;
-      color: var(--navy);
-    }
-
-    .linha {
-      display: flex;
-      justify-content: space-between;
-      gap: 15px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 15px;
-      margin: 10px 0;
-      background: white;
-    }
-
-    .item h3, .item h4 { margin: 0 0 7px; }
-
-    .tag {
-      display: inline-block;
-      padding: 5px 9px;
-      border-radius: 20px;
-      background: var(--blue-light);
-      color: var(--blue);
-      font-size: 11px;
-      font-weight: bold;
-    }
-
-    .tag.off { background: #f4e9e9; color: var(--red); }
-
-    .progress-bg {
-      background: #e9edf3;
-      height: 9px;
-      border-radius: 10px;
-      overflow: hidden;
-      margin: 10px 0;
-    }
-
-    .progress-fill {
-      background: var(--green);
-      height: 100%;
-    }
-
-    .aula-btn {
-      display: block;
-      width: 100%;
-      text-align: left;
-      background: #f3f6fa;
-      color: var(--text);
-      margin: 6px 0;
-      padding: 13px;
-    }
-
-    .aula-btn:hover { background: var(--blue-light); }
-
-    .conteudo {
-      line-height: 1.7;
-      overflow-wrap: anywhere;
-    }
-
-    .conteudo h3 { margin-top: 24px; }
-    .conteudo li { margin-bottom: 7px; }
-
-    .mensagem {
-      padding: 12px;
-      border-radius: 8px;
-      margin: 12px 0;
-      display: none;
-      line-height: 1.5;
-    }
-
-    .mensagem.ok { display: block; background: #e5f4ec; color: #17633e; }
-    .mensagem.erro { display: block; background: #fae9e9; color: #922e2e; }
-
-    .hidden { display: none !important; }
-
-    .separador {
-      border: 0;
-      border-top: 1px solid var(--border);
-      margin: 20px 0;
-    }
-
-    .questao {
-      background: #f6f8fb;
-      padding: 15px;
-      border-radius: 9px;
-      margin: 12px 0;
-    }
-
-    .opcao {
-      display: flex;
-      gap: 9px;
-      align-items: flex-start;
-      margin: 10px 0;
-      font-weight: normal;
-    }
-
-    .opcao input { width: auto; margin: 2px 0; }
-
-    @media(max-width: 760px) {
-      .layout { display: block; }
-      aside {
-        display: flex;
-        overflow-x: auto;
-        padding: 9px;
-        border-right: 0;
-        border-bottom: 1px solid var(--border);
-      }
-      .nav-btn {
-        width: auto;
-        white-space: nowrap;
-        margin: 0 4px;
-      }
-      main { padding: 17px; }
-      header { padding: 17px; }
-    }
-  </style>
+:root{--navy:#172b4d;--blue:#3766b1;--gold:#f1bd58;--green:#31966d;--cream:#f7f5ef;--paper:#fffefa;--ink:#24334a;--muted:#718096;--line:#e5e8ed;--red:#b84b4b}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button{border:0;border-radius:12px;padding:11px 16px;cursor:pointer;font:inherit;font-size:13px;font-weight:750;transition:.18s}button:hover{transform:translateY(-1px);box-shadow:0 5px 14px #172b4d18}button:disabled{opacity:.5;cursor:not-allowed}
+header{background:var(--navy);color:#fff;padding:17px clamp(18px,4vw,54px);display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{display:flex;align-items:center;gap:13px}.brand-mark{width:42px;height:42px;border:3px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:18px;font-weight:900}.brand h1{margin:0;font-size:21px}.brand p{margin:3px 0 0;color:#d3dceb;font-size:11px;letter-spacing:1.4px;text-transform:uppercase}.usuario-topo{font-size:12px;color:#e1e8f3;background:#ffffff12;border:1px solid #ffffff20;border-radius:30px;padding:9px 14px}
+.layout{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:calc(100vh - 76px)}aside{background:var(--paper);border-right:1px solid var(--line);padding:25px 15px;display:flex;flex-direction:column;gap:7px}.nav-caption{padding:5px 13px 10px;color:#9aa4b3;font-size:10px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}.nav-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;color:#5c6879;padding:13px 14px;border-radius:12px;font-size:13px}.nav-icon{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:#eef2f8;color:var(--blue)}.nav-btn:hover,.nav-btn.active{background:#eaf0fa;color:var(--blue);box-shadow:none}.nav-btn.active{font-weight:850}.nav-btn.active .nav-icon{background:var(--blue);color:#fff}.side-note{margin-top:auto;padding:15px;border-radius:15px;background:#f4f1e8;color:#6e6248;font-size:11px;line-height:1.6}.side-note strong{display:block;color:var(--navy);font-size:12px}
+main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.view{display:none}.view.active{display:block;animation:arrive .28s ease}@keyframes arrive{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}h2{margin:0 0 9px;color:var(--navy);font-size:clamp(23px,3vw,32px);letter-spacing:-1px}h3{color:var(--navy);margin:0 0 10px}h4{color:var(--navy)}p{line-height:1.65}.subtitulo{color:var(--muted);margin:0 0 25px;line-height:1.6}.eyebrow{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:var(--blue);font-weight:850;margin-bottom:10px}
+.hero{position:relative;overflow:hidden;background:var(--navy);color:#fff;border-radius:24px;padding:clamp(25px,4vw,44px);margin-bottom:22px}.hero:after{content:"";position:absolute;width:290px;height:290px;border:2px solid #ffffff18;border-radius:50%;right:-70px;top:-135px;box-shadow:0 0 0 24px #ffffff0b,0 0 0 49px #ffffff08,0 0 0 75px #ffffff05}.hero h2{color:#fff;font-size:clamp(27px,4vw,42px);max-width:650px;line-height:1.1}.hero p{color:#d5dfed;max-width:560px;margin:12px 0 22px}.hero .eyebrow{color:var(--gold)}.hero-actions{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}.hero .primary{background:var(--gold);color:#3d3017}.hero .secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff35}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 4px 18px #172b4d08}.stat-card{display:flex;align-items:center;gap:14px}.stat-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:#edf2fa;color:var(--blue);font-size:19px}.stat{font-size:29px;font-weight:850;color:var(--navy);margin-top:3px}.muted{color:var(--muted);font-size:12px}.section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:27px 0 13px}.section-heading h3{margin:0;font-size:17px}.section-heading span{font-size:11px;color:var(--muted)}
+.primary{background:var(--blue);color:white}.secondary{background:#edf1f7;color:var(--navy)}.success{background:var(--green);color:white}.danger{background:#f9e9e9;color:var(--red)}.gold{background:var(--gold);color:#382a0c}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}input,textarea,select{display:block;width:100%;border:1px solid #d6dce5;border-radius:11px;padding:12px 13px;margin:7px 0 15px;font:inherit;background:white;color:var(--ink)}textarea{min-height:110px;resize:vertical}label{display:block;font-size:12px;font-weight:800;color:var(--navy)}.linha{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}.item{border:1px solid var(--line);border-radius:15px;padding:17px;margin:11px 0;background:var(--paper)}.item h3,.item h4{margin:7px 0}.tag{display:inline-block;padding:5px 10px;border-radius:20px;background:#eaf0fa;color:var(--blue);font-size:10px;font-weight:850;letter-spacing:.4px}.tag.off{background:#f8eaea;color:var(--red)}
+.progress-bg{background:#e9edf3;height:9px;border-radius:20px;overflow:hidden;margin:10px 0}.progress-fill{background:linear-gradient(90deg,var(--green),#78bd8f);height:100%;border-radius:20px;transition:width .4s}
+.metro-intro{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.metro-key{display:flex;gap:14px;flex-wrap:wrap;font-size:10px;color:var(--muted)}.key-dot{display:inline-block;width:9px;height:9px;border:2px solid var(--blue);background:white;border-radius:50%;margin-right:5px;vertical-align:middle}.key-dot.current{background:var(--gold);border-color:#c58d27}.key-dot.done{background:var(--green);border-color:var(--green)}
+.route-card{background:#fffefa;border:1px solid var(--line);border-radius:19px;padding:19px;margin:13px 0;box-shadow:0 4px 16px #172b4d08}.route-title{display:flex;align-items:center;gap:11px;margin-bottom:15px}.route-line-badge{width:34px;height:34px;display:grid;place-items:center;background:var(--blue);color:#fff;border-radius:50%;font-size:12px;font-weight:900;flex:none}.route-stations{position:relative;padding:4px 0 4px 22px;margin-left:8px}.route-stations:before{content:"";position:absolute;left:7px;top:13px;bottom:14px;width:5px;background:var(--route-color,var(--blue));border-radius:6px;opacity:.8}.station{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px 9px 0;margin:3px 0;background:transparent;text-align:left;color:var(--ink);box-shadow:none;border-radius:10px}.station:hover{background:#f2f5fa;box-shadow:none;transform:none}.station-node{position:absolute;left:-21px;width:17px;height:17px;border:4px solid var(--route-color,var(--blue));background:#fffefa;border-radius:50%;z-index:1}.station-copy{display:flex;flex-direction:column;gap:3px}.station-copy strong{font-size:12px}.station-copy small{font-size:10px;color:var(--muted)}.station.current .station-node{background:var(--gold);border-color:#bd892c;box-shadow:0 0 0 4px #f1bd5833}.station.current strong{color:var(--blue);font-weight:900}.station.concluida .station-node{background:var(--green);border-color:var(--green)}.station.concluida strong:after{content:" ✓";color:var(--green)}
+.item .linha>div{min-width:200px;flex:1}.aula-btn{display:block;width:100%;text-align:left;background:#f3f6fa;color:var(--ink);margin:6px 0;padding:13px}.conteudo{line-height:1.75;overflow-wrap:anywhere}.conteudo h3{margin-top:24px}.conteudo li{margin-bottom:7px}.questao{background:#f4f6fa;padding:15px;border-radius:12px;margin:12px 0}.opcao{display:flex;gap:9px;align-items:flex-start;margin:10px 0;font-weight:normal}.opcao input{width:auto;margin:2px 0}
+.mensagem{padding:12px 14px;border-radius:10px;margin:12px 0;display:none;line-height:1.5;font-size:13px}.mensagem.ok{display:block;background:#e5f4ec;color:#17633e}.mensagem.erro{display:block;background:#fae9e9;color:#922e2e}.hidden{display:none!important}.separador{border:0;border-top:1px solid var(--line);margin:20px 0}.admin-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}
+@media(max-width:800px){.layout{display:block}aside{position:sticky;top:0;z-index:10;display:flex;flex-direction:row;overflow-x:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);gap:4px}.nav-caption,.side-note{display:none}.nav-btn{width:auto;white-space:nowrap;padding:9px 12px;font-size:12px;flex:none}.nav-icon{width:24px;height:24px}main{padding:20px 15px}header{padding:14px 17px}.brand h1{font-size:18px}.brand-mark{width:37px;height:37px}.usuario-topo{font-size:10px;padding:7px 9px}}
+@media(max-width:480px){.hero{border-radius:18px;padding:24px 20px}.hero h2{font-size:28px}.grid{grid-template-columns:1fr 1fr;gap:9px}.card{padding:15px}.stat{font-size:25px}.stat-card{gap:9px}.stat-icon{width:36px;height:36px}.usuario-topo{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+</style>
 </head>
 
 <body>
-<header>
-  <div>
-    <h1>Baú de Saber</h1>
-    <p>Conhecimento que transforma.</p>
-  </div>
-  <div class="usuario-topo" id="usuarioTopo">Carregando usuário...</div>
-</header>
-
-<div class="layout">
-  <aside>
-    <button class="nav-btn active" onclick="mostrarTela('inicio',this)">Início</button>
-    <button class="nav-btn" onclick="mostrarTela('explorar',this)">Explorar</button>
-    <button class="nav-btn" onclick="mostrarTela('progresso',this)">Meu progresso</button>
-    <button class="nav-btn admin-only hidden" onclick="mostrarTela('administracao',this)">Administração</button>
-  </aside>
-
-  <main>
-    <section class="view active" id="inicio">
-      <h2>Bem-vindo ao Baú de Saber!</h2>
-      <p class="subtitulo">Seu espaço de aprendizagem e desenvolvimento.</p>
-
-      <div class="grid">
-        <div class="card">
-          <div class="muted">Treinamentos disponíveis</div>
-          <div class="stat" id="totalTreinamentosInicio">0</div>
-        </div>
-        <div class="card">
-          <div class="muted">Aulas concluídas</div>
-          <div class="stat" id="totalAulasInicio">0</div>
-        </div>
-        <div class="card">
-          <div class="muted">Seu progresso geral</div>
-          <div class="stat" id="percentualInicio">0%</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>Sua jornada de aprendizagem</h3>
-        <p class="subtitulo">Escolha um treinamento, explore os conteúdos e avance no seu ritmo.</p>
-        <button class="primary" onclick="mostrarTela('explorar')">Explorar treinamentos</button>
-      </div>
-    </section>
-
-    <section class="view" id="explorar">
-      <h2>Explore os treinamentos</h2>
-      <p class="subtitulo">Escolha um treinamento para começar ou continuar sua jornada.</p>
-      <div id="catalogo"></div>
-      <div id="areaTreinamento"></div>
-      <div id="areaAula"></div>
-    </section>
-
-    <section class="view" id="progresso">
-      <h2>Meu progresso</h2>
-      <p class="subtitulo">Acompanhe sua evolução nos treinamentos.</p>
-      <div id="painelProgresso"></div>
-    </section>
-
-    <section class="view" id="administracao">
-      <h2>Administração</h2>
-      <p class="subtitulo">Gerencie treinamentos, conteúdos e participantes.</p>
-
-      <div class="actions">
-        <button class="primary" onclick="mostrarAdminAba('treinamentos')">Treinamentos</button>
-        <button class="secondary" onclick="mostrarAdminAba('conteudos')">Conteúdos</button>
-        <button id="btnAdminUsuarios" class="secondary" onclick="mostrarAdminAba('usuarios')">Participantes</button>
-        <button class="secondary" onclick="mostrarAdminAba('importacao')">Importar JSON</button>
-      </div>
-
-      <hr class="separador">
-
-      <div id="adminTreinamentos">
-        <div class="card">
-          <h3 id="tituloFormTreinamento">Cadastrar treinamento</h3>
-          <input type="hidden" id="treinamentoEditId">
-
-          <label for="tituloTreinamento">Título</label>
-          <input id="tituloTreinamento" maxlength="150" placeholder="Nome do treinamento">
-
-          <label for="descricaoTreinamento">Descrição</label>
-          <textarea id="descricaoTreinamento" maxlength="2000" placeholder="Descreva o treinamento"></textarea>
-
-          <label for="categoriaTreinamento">Categoria</label>
-          <input id="categoriaTreinamento" placeholder="Ex.: Integração, Segurança, Liderança">
-
-          <div class="actions">
-            <button class="primary" onclick="salvarTreinamento()">Salvar treinamento</button>
-            <button class="secondary" onclick="limparFormTreinamento()">Cancelar</button>
-          </div>
-          <div class="mensagem" id="msgTreinamento"></div>
-        </div>
-
-        <h3>Treinamentos cadastrados</h3>
-        <div id="listaAdminTreinamentos"></div>
-      </div>
-
-      <div id="adminConteudos" class="hidden">
-        <div class="card">
-          <h3>Gerenciar aulas</h3>
-          <label for="seletorTreinamentoAulas">Selecione um treinamento</label>
-          <select id="seletorTreinamentoAulas" onchange="carregarAulasAdmin()">
-            <option value="">Selecione</option>
-          </select>
-          <div id="listaAulasAdmin"></div>
-        </div>
-      </div>
-
-      <div id="adminUsuarios" class="hidden">
-        <div class="card">
-          <h3 id="tituloFormUsuario">Cadastrar participante</h3>
-          <input type="hidden" id="usuarioEditId">
-
-          <label for="nomeUsuario">Nome</label>
-          <input id="nomeUsuario" placeholder="Nome completo">
-
-          <label for="emailUsuario">E-mail Google</label>
-          <input id="emailUsuario" type="email" placeholder="email@exemplo.com">
-
-          <label for="perfilUsuario">Perfil</label>
-          <select id="perfilUsuario">
-            <option value="ALUNO">Aluno</option>
-            <option value="TREINADOR">Treinador</option>
-            <option value="ADMIN">Administrador</option>
-          </select>
-
-          <div class="actions">
-            <button class="primary" onclick="salvarUsuario()">Salvar participante</button>
-            <button class="secondary" onclick="limparFormUsuario()">Cancelar</button>
-          </div>
-          <div class="mensagem" id="msgUsuario"></div>
-        </div>
-
-        <h3>Participantes cadastrados</h3>
-        <div id="listaUsuarios"></div>
-      </div>
-
-      <div id="adminImportacao" class="hidden">
-        <div class="card">
-          <h3>Importar conteúdo JSON</h3>
-          <p class="muted">Selecione um treinamento e escolha o arquivo JSON gerado para ele.</p>
-
-          <label for="treinamentoImportacao">Treinamento</label>
-          <select id="treinamentoImportacao">
-            <option value="">Selecione um treinamento</option>
-          </select>
-
-          <label for="arquivoJSON">Arquivo JSON</label>
-          <input type="file" id="arquivoJSON" accept=".json,application/json">
-
-          <div class="actions">
-            <button class="secondary" onclick="validarArquivo()">Validar e visualizar</button>
-            <button class="primary" id="btnImportar" onclick="confirmarImportacao()" disabled>Importar conteúdo</button>
-          </div>
-
-          <div class="mensagem" id="msgImportacao"></div>
-          <div id="previaJSON"></div>
-        </div>
-      </div>
-    </section>
-  </main>
-</div>
-
+<header><div class="brand"><div class="brand-mark">✦</div><div><h1>Baú de Saber</h1><p>Explore · Aprenda · Evolua</p></div></div><div class="usuario-topo" id="usuarioTopo">Preparando sua jornada...</div></header>
+<div class="layout"><aside><div class="nav-caption">Sua jornada</div>
+<button class="nav-btn active" onclick="mostrarTela('inicio',this)"><span class="nav-icon">⌂</span><span>Início</span></button>
+<button class="nav-btn" onclick="mostrarTela('explorar',this)"><span class="nav-icon">⌕</span><span>Descobrir destinos</span></button>
+<button class="nav-btn" onclick="mostrarTela('progresso',this)"><span class="nav-icon">↗</span><span>Minha jornada</span></button>
+<button class="nav-btn admin-only hidden" onclick="mostrarTela('administracao',this)"><span class="nav-icon">⚙</span><span>Estação de gestão</span></button>
+<div class="side-note"><strong>Todo conhecimento é uma viagem.</strong>Um passo de cada vez. Cada descoberta abre novos caminhos.</div></aside>
+<main>
+<section class="view active" id="inicio">
+<div class="hero"><div class="eyebrow">Seu mapa de descobertas</div><h2>Olá! Que caminho você vai explorar hoje?</h2><p>Novas ideias, habilidades e possibilidades estão a uma estação de distância. Escolha um destino e comece sua jornada.</p><div class="hero-actions"><button class="primary" onclick="mostrarTela('explorar')">Encontrar meu próximo destino →</button><button class="secondary" onclick="mostrarTela('progresso')">Ver minha jornada</button></div></div>
+<div class="grid">
+<div class="card stat-card"><div class="stat-icon">◎</div><div><div class="muted">Destinos disponíveis</div><div class="stat" id="totalTreinamentosInicio">0</div></div></div>
+<div class="card stat-card"><div class="stat-icon">✦</div><div><div class="muted">Estações conquistadas</div><div class="stat" id="totalAulasInicio">0</div></div></div>
+<div class="card stat-card"><div class="stat-icon">↗</div><div><div class="muted">Sua evolução</div><div class="stat" id="percentualInicio">0%</div></div></div></div>
+<div class="section-heading"><h3>Como funciona sua jornada</h3><span>Três momentos. Infinitas descobertas.</span></div><div class="grid">
+<div class="card"><span class="tag">01 · ESCOLHER</span><h3 style="margin-top:12px">Encontre seu destino</h3><p class="muted">Explore os treinamentos e escolha o caminho que combina com seu momento.</p></div>
+<div class="card"><span class="tag" style="background:#e7f3ec;color:#27845c">02 · EXPLORAR</span><h3 style="margin-top:12px">Aprenda em cada parada</h3><p class="muted">Passe por módulos, descubra conteúdos e experimente novas ideias.</p></div>
+<div class="card"><span class="tag" style="background:#fbf1dc;color:#94671c">03 · CONQUISTAR</span><h3 style="margin-top:12px">Veja sua evolução</h3><p class="muted">Marque suas aulas concluídas e acompanhe o caminho que já percorreu.</p></div></div>
+<div class="section-heading"><h3>Pronto para embarcar?</h3><span>Seu próximo passo começa aqui</span></div><div class="card linha"><div><h3>Descubra novos conhecimentos</h3><p class="muted">Seu mapa está esperando para ser explorado.</p></div><button class="primary" onclick="mostrarTela('explorar')">Explorar treinamentos →</button></div>
+</section>
+<section class="view" id="explorar"><div class="eyebrow">Estação de partida</div><h2>Escolha seu próximo destino</h2><p class="subtitulo">Cada treinamento é uma nova linha de descobertas. Embarque quando quiser e avance no seu ritmo.</p><div id="catalogo"></div><div id="areaTreinamento"></div><div id="areaAula"></div></section>
+<section class="view" id="progresso"><div class="eyebrow">Seu caminho até aqui</div><h2>Minha jornada</h2><p class="subtitulo">Cada estação conquistada representa algo novo que você aprendeu. Continue avançando!</p><div id="painelProgresso"></div></section>
+<section class="view" id="administracao"><div class="eyebrow">Painel de controle</div><h2>Estação de gestão</h2><p class="subtitulo">Organize destinos, prepare conteúdos e acompanhe quem embarca nessa jornada.</p>
+<div class="admin-tabs"><button class="primary" onclick="mostrarAdminAba('treinamentos')">Treinamentos</button><button class="secondary" onclick="mostrarAdminAba('conteudos')">Aulas e módulos</button><button id="btnAdminUsuarios" class="secondary" onclick="mostrarAdminAba('usuarios')">Participantes</button><button class="secondary" onclick="mostrarAdminAba('importacao')">Importar conteúdo</button></div><hr class="separador">
+<div id="adminTreinamentos"><div class="card"><h3 id="tituloFormTreinamento">Criar novo destino</h3><input type="hidden" id="treinamentoEditId"><label for="tituloTreinamento">Nome do treinamento</label><input id="tituloTreinamento" maxlength="150" placeholder="Ex.: Integração Institucional"><label for="descricaoTreinamento">Descrição</label><textarea id="descricaoTreinamento" maxlength="2000" placeholder="Conte o que será descoberto nesta jornada"></textarea><label for="categoriaTreinamento">Categoria</label><input id="categoriaTreinamento" placeholder="Ex.: Integração, Segurança, Liderança"><div class="actions"><button class="primary" onclick="salvarTreinamento()">Salvar destino</button><button class="secondary" onclick="limparFormTreinamento()">Cancelar</button></div><div class="mensagem" id="msgTreinamento"></div></div><div class="section-heading"><h3>Destinos cadastrados</h3></div><div id="listaAdminTreinamentos"></div></div>
+<div id="adminConteudos" class="hidden"><div class="card"><h3>Gerenciar estações e aulas</h3><label for="seletorTreinamentoAulas">Selecione um treinamento</label><select id="seletorTreinamentoAulas" onchange="carregarAulasAdmin()"><option value="">Selecione</option></select><div id="listaAulasAdmin"></div></div></div>
+<div id="adminUsuarios" class="hidden"><div class="card"><h3 id="tituloFormUsuario">Cadastrar participante</h3><input type="hidden" id="usuarioEditId"><label for="nomeUsuario">Nome</label><input id="nomeUsuario" placeholder="Nome completo"><label for="emailUsuario">E-mail Google</label><input id="emailUsuario" type="email" placeholder="email@exemplo.com"><label for="perfilUsuario">Perfil</label><select id="perfilUsuario"><option value="ALUNO">Aluno</option><option value="TREINADOR">Treinador</option><option value="ADMIN">Administrador</option></select><div class="actions"><button class="primary" onclick="salvarUsuario()">Salvar participante</button><button class="secondary" onclick="limparFormUsuario()">Cancelar</button></div><div class="mensagem" id="msgUsuario"></div></div><h3>Participantes cadastrados</h3><div id="listaUsuarios"></div></div>
+<div id="adminImportacao" class="hidden"><div class="card"><h3>Importar uma nova jornada</h3><p class="muted">Selecione o destino e carregue o arquivo JSON. Você poderá validar e conferir a prévia antes de importar.</p><label for="treinamentoImportacao">Treinamento</label><select id="treinamentoImportacao"><option value="">Selecione um treinamento</option></select><label for="arquivoJSON">Arquivo JSON</label><input type="file" id="arquivoJSON" accept=".json,application/json"><div class="actions"><button class="secondary" onclick="validarArquivo()">Validar e visualizar</button><button class="primary" id="btnImportar" onclick="confirmarImportacao()" disabled>Importar conteúdo</button></div><div class="mensagem" id="msgImportacao"></div><div id="previaJSON"></div></div></div>
+</section></main></div>
 <script>
   let contexto = null;
   let treinamentoAtual = null;
@@ -563,26 +168,25 @@
 
       let html = `
         <div class="card">
-          <button class="secondary" onclick="voltarCatalogo()">← Voltar ao catálogo</button>
+          <button class="secondary" onclick="voltarCatalogo()">← Voltar aos destinos</button>
+          <div class="eyebrow" style="margin-top:18px">Linha de aprendizagem</div>
           <h2>${escapar(t.titulo)}</h2>
-          <p>${escapar(t.descricao)}</p>
-          <span class="tag">${t.totalAulas} aula(s)</span>
-        </div>
-      `;
-
+          <p class="subtitulo">${escapar(t.descricao)}</p>
+          <div class="metro-intro"><span class="tag">${t.totalAulas} estações nesta jornada</span><div class="metro-key"><span><i class="key-dot"></i> Próxima parada</span><span><i class="key-dot current"></i> Em exploração</span><span><i class="key-dot done"></i> Conquistada nesta sessão</span></div></div>
+        </div>`;
+      const coresLinha = ['#315d9b','#27845c','#c58d27','#8a5aa6','#c05b45'];
       t.modulos.forEach((m, indice) => {
+        const cor = coresLinha[indice % coresLinha.length];
         html += `
-          <div class="card">
-            <h3>${indice + 1}. ${escapar(m.titulo)}</h3>
-            ${m.aulas.map(a => `
-              <button class="aula-btn" onclick="abrirAula('${a.id}')">
-                ${escapar(a.titulo)}
-              </button>
-            `).join('')}
-          </div>
-        `;
+          <div class="route-card">
+            <div class="route-title"><span class="route-line-badge" style="background:${cor}">${indice+1}</span><div><span class="eyebrow">Linha ${indice+1}</span><h3 style="margin:0">${escapar(m.titulo)}</h3></div></div>
+            <div class="route-stations" style="--route-color:${cor}">
+              ${m.aulas.map((a,pos)=>`
+                <button class="station" data-aula-id="${escapar(a.id)}" onclick="abrirAula('${escaparJS(a.id)}')"><span class="station-node"></span><span class="station-copy"><strong>${escapar(a.titulo)}</strong><small>Estação ${pos+1} · Embarque nesta aula</small></span></button>
+              `).join('')}
+            </div>
+          </div>`;
       });
-
       document.getElementById('areaTreinamento').innerHTML = html;
     });
   }
@@ -598,6 +202,7 @@
 
     servidor('obterConteudoAula', [treinamentoAtual.id, id], function(aula) {
       aulaAtual = aula;
+      document.querySelectorAll('.station').forEach(el => el.classList.toggle('current', el.dataset.aulaId === String(id)));
       renderizarAula(aula);
     });
   }
@@ -606,8 +211,8 @@
     const c = aula.conteudo;
     let html = `
       <div class="card conteudo">
-        <button class="secondary" onclick="fecharAula()">← Voltar às aulas</button>
-        <h2>${escapar(aula.titulo)}</h2>
+        <button class="secondary" onclick="fecharAula()">← Voltar ao mapa de estações</button>
+        <div class="eyebrow" style="margin-top:18px">Você chegou a uma nova estação</div><h2>${escapar(aula.titulo)}</h2><p class="muted">${escapar(aula.modulo || '')} · Explore o conteúdo e marque esta parada como concluída quando terminar.</p>
       `;
 
     if (typeof c === 'string') {
@@ -716,6 +321,8 @@
       [treinamentoAtual.id, aulaAtual.id],
       function(r) {
         mostrarMensagem('msgConclusao', r.mensagem, 'ok');
+        const estacao = Array.from(document.querySelectorAll('.station')).find(el => el.dataset.aulaId === String(aulaAtual.id));
+        if (estacao) { estacao.classList.remove('current'); estacao.classList.add('concluida'); }
         carregarProgresso();
       }
     );
@@ -728,9 +335,9 @@
 
       let html = `
         <div class="grid">
-          <div class="card"><div class="muted">Treinamentos</div><div class="stat">${dados.totalTreinamentos}</div></div>
-          <div class="card"><div class="muted">Aulas concluídas</div><div class="stat">${dados.aulasConcluidas}</div></div>
-          <div class="card"><div class="muted">Progresso geral</div><div class="stat">${dados.percentualGeral}%</div></div>
+          <div class="card stat-card"><div class="stat-icon">◎</div><div><div class="muted">Destinos</div><div class="stat">${dados.totalTreinamentos}</div></div></div>
+          <div class="card stat-card"><div class="stat-icon">✦</div><div><div class="muted">Estações conquistadas</div><div class="stat">${dados.aulasConcluidas}</div></div></div>
+          <div class="card stat-card"><div class="stat-icon">↗</div><div><div class="muted">Evolução total</div><div class="stat">${dados.percentualGeral}%</div></div></div>
         </div>
       `;
 
