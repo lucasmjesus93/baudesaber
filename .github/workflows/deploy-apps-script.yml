@@ -1,0 +1,49 @@
+name: Sincronizar e publicar Baú de Saber
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código do GitHub
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Instalar clasp
+        run: npm install --global @google/clasp
+
+      - name: Sincronizar e atualizar o Web App
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+        run: |
+          if [ -z "$CLASPRC_JSON" ]; then
+            echo "Configuração pendente: adicione o secret CLASPRC_JSON no GitHub."
+            exit 0
+          fi
+
+          printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
+
+          clasp push --force
+
+          VERSION_OUTPUT="$(clasp version "GitHub ${GITHUB_SHA:0:7}")"
+          echo "$VERSION_OUTPUT"
+
+          VERSION="$(printf '%s\n' "$VERSION_OUTPUT" | grep -oE '[0-9]+' | tail -n 1)"
+          if [ -z "$VERSION" ]; then
+            echo "Não foi possível identificar a versão criada."
+            exit 1
+          fi
+
+          clasp redeploy "AKfycbzpAAvr2prsS15yZwxjZTr-5o-AbH3_z1AvW2ePVMQ-zOy7KFzHz5JbPWhP4QNKI4gUEg" "$VERSION" "GitHub ${GITHUB_SHA:0:7}"
