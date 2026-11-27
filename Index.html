@@ -261,7 +261,12 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
     });
   }
 
-  function abrirTreinamento(id) {
+  function abrirEstacaoDoMapa(treinamentoId, aulaId) {
+    mostrarTela('explorar');
+    abrirTreinamento(treinamentoId, aulaId);
+  }
+
+  function abrirTreinamento(id, aulaParaAbrir) {
     document.getElementById('areaAula').innerHTML = '';
     document.getElementById('areaTreinamento').innerHTML = '<div class="card">Carregando treinamento...</div>';
 
@@ -314,6 +319,7 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
           </div>`;
       });
       document.getElementById('areaTreinamento').innerHTML = html;
+      if (aulaParaAbrir) abrirAula(aulaParaAbrir);
     });
   }
 
@@ -518,7 +524,7 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
               if (proxima) primeiraPendente = true;
               const classe = feita ? 'concluida' : (proxima ? 'current' : '');
               const estado = feita ? 'Conquistada' : (proxima ? 'Próxima parada' : 'Aguardando sua visita');
-              return '<button class="station ' + classe + '" onclick="mostrarTela(\'explorar\');abrirTreinamento(\'' + escaparJS(t.id) + '\');setTimeout(function(){abrirAula(\'' + escaparJS(aula.id) + '\')},350)"><span class="station-node"></span><span class="station-copy"><strong>' + escapar(aula.titulo) + '</strong><small>Estação ' + (ai + 1) + ' · ' + estado + '</small></span></button>';
+              return '<button class="station ' + classe + '" onclick="abrirEstacaoDoMapa(\'' + escaparJS(t.id) + '\',\'' + escaparJS(aula.id) + '\')"><span class="station-node"></span><span class="station-copy"><strong>' + escapar(aula.titulo) + '</strong><small>Estação ' + (ai + 1) + ' · ' + estado + '</small></span></button>';
             }).join('');
             const feitasModulo = modulo.aulas.filter(function(a) { return a.concluida; }).length;
             return '<section class="progress-route-module"><div class="route-title"><span class="route-line-badge" style="background:' + cor + '">' + (mi + 1) + '</span><div><strong>' + escapar(modulo.titulo) + '</strong><small class="muted" style="display:block">' + feitasModulo + ' de ' + modulo.aulas.length + ' estações</small></div></div><div class="route-stations" style="--route-color:' + cor + '">' + estacoes + '</div></section>';
