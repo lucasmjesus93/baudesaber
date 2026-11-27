@@ -199,6 +199,7 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
     if (rota.training) parametros.set('training', rota.training);
     if (rota.lesson) parametros.set('lesson', rota.lesson);
     const hash = '#' + parametros.toString();
+    try { sessionStorage.setItem('bau_rota_atual', JSON.stringify(rota)); } catch (erro) {}
     if (location.hash !== hash) history.pushState({rota: hash}, '', hash);
   }
 
@@ -238,9 +239,11 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
 
   function restaurarRotaAtual() {
     const parametros = new URLSearchParams(location.hash.replace(/^#/, ''));
-    const view = parametros.get('view') || 'inicio';
-    const training = parametros.get('training');
-    const lesson = parametros.get('lesson');
+    let rotaSalva = {};
+    try { rotaSalva = JSON.parse(sessionStorage.getItem('bau_rota_atual') || '{}'); } catch (erro) {}
+    const view = parametros.get('view') || rotaSalva.view || 'inicio';
+    const training = parametros.get('training') || rotaSalva.training || null;
+    const lesson = parametros.get('lesson') || rotaSalva.lesson || null;
     restaurandoRota = true;
     mostrarTela(view);
     if (training && view === 'explorar') {
