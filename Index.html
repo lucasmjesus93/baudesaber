@@ -103,6 +103,51 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
 .loading-state{color:var(--muted);text-align:center}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:600px){.destination-card{align-items:stretch;flex-direction:column}.destination-card button{width:100%}.catalog-tools input{max-width:none;width:100%}}
+
+/* CATALOGO — DESCOBERTA EDITORIAL E MOVIMENTO SUTIL */
+html{scroll-behavior:smooth}
+.catalog-discovery{position:relative;margin:22px 0 26px;padding:20px 0 17px;background:linear-gradient(180deg,#fffefa 0%,#f7f5ef 100%);border-top:1px solid #e9e7e0;border-bottom:1px solid #e9e7e0}
+.catalog-tools{position:relative;display:flex;align-items:center;gap:10px;max-width:100%;margin:0 0 19px}
+.catalog-search-icon{position:absolute;left:16px;z-index:1;color:#73839a;font-size:25px;line-height:1;pointer-events:none}
+.catalog-tools input{flex:1;min-width:180px;max-width:none;height:52px;margin:0;padding:0 16px 0 48px;border:1px solid #dfe4eb;border-radius:14px;background:#fff;font-size:14px;box-shadow:0 5px 18px #172b4d08}
+.catalog-tools select{width:auto;min-width:190px;height:52px;margin:0;background:#fff;border-color:#dfe4eb}
+.catalog-tools input:focus,.catalog-tools select:focus{outline:3px solid #3766b125;border-color:var(--blue)}
+.catalog-filter-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.catalog-filter-heading>span:first-child{font-size:12px;font-weight:850;color:var(--navy)}
+.catalog-chips{display:flex;gap:8px;flex-wrap:wrap}
+.catalog-chip{padding:9px 14px;border:1px solid #dce2eb;border-radius:30px;background:#fff;color:#52627a;font-size:12px;font-weight:750;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.catalog-chip:hover{transform:translateY(-2px);border-color:#9eb4d3;box-shadow:none}
+.catalog-chip.active{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 5px 14px #172b4d20}
+.catalog-featured{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px;overflow:hidden;margin:0 0 30px;padding:25px 28px;border-radius:20px;background:linear-gradient(115deg,#172b4d 0%,#244875 72%,#315d8c 100%);color:#fff}
+.catalog-featured:after{content:"";position:absolute;width:210px;height:210px;right:7%;top:-125px;border:1px solid #ffffff24;border-radius:50%;box-shadow:0 0 0 22px #ffffff0a,0 0 0 45px #ffffff08}
+.catalog-featured-copy{position:relative;z-index:1;min-width:0}
+.catalog-featured .eyebrow{color:var(--gold);margin-bottom:7px}
+.catalog-featured h3{color:#fff;font-size:clamp(20px,2.6vw,27px);letter-spacing:-.5px;margin:0 0 7px}
+.catalog-featured p{color:#dce6f3;font-size:13px;margin:0;line-height:1.6}
+.catalog-featured .primary{position:relative;z-index:1;background:var(--gold);color:#382a0c;white-space:nowrap}
+.catalog-group{margin:28px 0 34px}
+.catalog-group-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 13px;padding-bottom:10px;border-bottom:1px solid #e1e5eb}
+.catalog-group-heading h3{font-size:18px;margin:0;letter-spacing:-.3px}
+.catalog-group-heading span{font-size:11px;color:var(--muted)}
+.catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.destination-card{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:16px;min-height:218px;margin:0;padding:21px;background:#fffefa;border:1px solid #e3e7ed;border-radius:17px;box-shadow:0 5px 18px #172b4d07;transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s,border-color .28s}
+.destination-card:hover{transform:translateY(-4px);border-color:#bdcce0;box-shadow:0 14px 30px #172b4d12}
+.destination-info h3{font-size:17px;line-height:1.35;margin:11px 0 7px}
+.destination-info p{font-size:12px;line-height:1.65;margin:0 0 12px;color:#69778a}
+.destination-card-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
+.destination-card-footer .muted{font-size:11px}
+.destination-card-footer button{white-space:nowrap}
+.destination-progress{margin-top:12px}
+.destination-progress .progress-bg{height:5px;margin:6px 0}
+.destination-progress small{font-size:10px;color:var(--muted)}
+.catalog-reveal{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+.catalog-reveal.is-visible{opacity:1;transform:translateY(0)}
+.catalog-empty{padding:38px 22px;text-align:center;border:1px dashed #cfd7e2;border-radius:18px;background:#fffefa}
+.catalog-empty strong{display:block;color:var(--navy);font-size:16px;margin-bottom:6px}
+.catalog-empty p{margin:0;color:var(--muted);font-size:13px}
+@media(max-width:650px){.catalog-tools{align-items:stretch;flex-direction:column}.catalog-tools input,.catalog-tools select{width:100%;max-width:none}.catalog-featured{grid-template-columns:1fr;padding:22px}.catalog-featured .primary{width:100%}.catalog-group-heading{align-items:flex-start;flex-direction:column;gap:4px}.catalog-grid{grid-template-columns:1fr}.destination-card{min-height:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.catalog-reveal{opacity:1;transform:none;transition:none}.destination-card,.catalog-chip{transition:none}.destination-card:hover,.catalog-chip:hover{transform:none}}
+
 </style>
 </head>
 
@@ -139,7 +184,7 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
 <div class="journey-destination"><span class="destination-star">✦</span><div><strong>Destino final: Saber Pleno</strong><small>O conhecimento não é um ponto de chegada, mas um mundo inteiro para explorar.</small></div></div>
 <div class="section-heading"><h3>Pronto para embarcar?</h3><span>Seu próximo passo começa aqui</span></div><div class="card linha"><div><h3>Descubra novos conhecimentos</h3><p class="muted">Seu mapa está esperando para ser explorado.</p></div><button class="primary" onclick="mostrarTela('explorar')">Explorar treinamentos →</button></div>
 </section>
-<section class="view" id="explorar"><div class="eyebrow">Estação de partida</div><h2>Escolha seu próximo destino</h2><p class="subtitulo">Cada treinamento é uma nova linha de descobertas. Embarque quando quiser e avance no seu ritmo.</p><div class="catalog-tools" id="ferramentasCatalogo"><label class="sr-only" for="buscaTreinamentos">Buscar treinamento</label><input id="buscaTreinamentos" type="search" placeholder="Buscar por treinamento ou tema..." oninput="filtrarCatalogo(this.value)" autocomplete="off"><span id="contadorCatalogo" class="muted" aria-live="polite"></span></div><div id="catalogo"></div><div id="areaTreinamento" class="workspace-panel"></div><div id="areaAula" class="workspace-panel"></div></section>
+<section class="view" id="explorar"><div class="eyebrow">Estação de partida</div><h2>Escolha seu próximo destino</h2><p class="subtitulo">Cada treinamento é uma nova linha de descobertas. Embarque quando quiser e avance no seu ritmo.</p><div class="catalog-discovery" id="ferramentasCatalogo"><div class="catalog-tools"><label class="sr-only" for="buscaTreinamentos">Buscar treinamento</label><span class="catalog-search-icon" aria-hidden="true">⌕</span><input id="buscaTreinamentos" type="search" placeholder="O que você quer aprender hoje?" oninput="filtrarCatalogo(this.value)" autocomplete="off"><label class="sr-only" for="ordenacaoCatalogo">Ordenar treinamentos</label><select id="ordenacaoCatalogo" onchange="filtrarCatalogo(document.getElementById(&quot;buscaTreinamentos&quot;).value)"><option value="recomendados">Recomendados</option><option value="az">Ordem alfabética</option><option value="aulas">Mais estações</option></select></div><div class="catalog-filter-heading"><span>Explore por tema</span><span id="contadorCatalogo" class="muted" aria-live="polite"></span></div><div id="filtrosCategoria" class="catalog-chips" aria-label="Filtrar por categoria"></div></div><div id="catalogo"></div><div id="areaTreinamento" class="workspace-panel"></div><div id="areaAula" class="workspace-panel"></div></section>
 <section class="view" id="progresso"><div class="eyebrow">Seu caminho até aqui</div><h2>Minha jornada</h2><p class="subtitulo">Cada estação conquistada representa algo novo que você aprendeu. Continue avançando!</p><div id="painelProgresso"></div><div class="companion-tip"><div class="companion-avatar">🐉</div><div><strong>Uma mensagem do Tico</strong><p>Olhe para trás e veja quantas estações você já conquistou. Seu próximo destino está esperando por você!</p></div></div></section>
 <section class="view" id="administracao"><div class="eyebrow">Painel de controle</div><h2>Estação de gestão</h2><p class="subtitulo">Organize destinos, prepare conteúdos e acompanhe quem embarca nessa jornada.</p>
 <div class="admin-tabs"><button class="primary" onclick="mostrarAdminAba('treinamentos')">Treinamentos</button><button class="secondary" onclick="mostrarAdminAba('conteudos')">Aulas e módulos</button><button id="btnAdminUsuarios" class="secondary" onclick="mostrarAdminAba('usuarios')">Participantes</button><button class="secondary" onclick="mostrarAdminAba('importacao')">Importar conteúdo</button></div><hr class="separador">
@@ -180,6 +225,9 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
   let jsonValidado = null;
   let textoJSON = '';
   let treinamentosCatalogo = [];
+  let progressoCatalogo = [];
+  let categoriaCatalogoAtiva = 'Todas';
+  let observadorCatalogo = null;
   let restaurandoRota = false;
 
   function servidor(nome, args, sucesso, falha) {
@@ -318,36 +366,106 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
     });
   }
 
+  function selecionarCategoriaCatalogo(categoria) {
+    categoriaCatalogoAtiva = categoria;
+    filtrarCatalogo(document.getElementById('buscaTreinamentos')?.value || '');
+  }
+
+  function prepararRevelacaoCatalogo() {
+    if (observadorCatalogo) observadorCatalogo.disconnect();
+    const elementos = document.querySelectorAll('#catalogo [data-reveal]');
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      elementos.forEach(el => el.classList.add('is-visible'));
+      return;
+    }
+    observadorCatalogo = new IntersectionObserver((entradas, observador) => {
+      entradas.forEach(entrada => {
+        if (entrada.isIntersecting) {
+          entrada.target.classList.add('is-visible');
+          observador.unobserve(entrada.target);
+        }
+      });
+    }, {threshold:0.08, rootMargin:'0px 0px -35px 0px'});
+    elementos.forEach(el => observadorCatalogo.observe(el));
+  }
+
   function filtrarCatalogo(termo) {
     const destino = document.getElementById('catalogo');
     if (!destino) return;
     const busca = String(termo || '').trim().toLocaleLowerCase('pt-BR');
-    const filtrados = treinamentosCatalogo.filter(t =>
-      [t.titulo, t.descricao, t.categoria].some(valor =>
-        String(valor || '').toLocaleLowerCase('pt-BR').includes(busca)
-      )
-    );
+    const ordenacao = document.getElementById('ordenacaoCatalogo')?.value || 'recomendados';
+    const categorias = [...new Set(treinamentosCatalogo.map(t => String(t.categoria || 'Geral').trim() || 'Geral'))].sort((a,b) => a.localeCompare(b,'pt-BR'));
+    const filtros = document.getElementById('filtrosCategoria');
+    if (filtros) {
+      filtros.innerHTML = ['Todas', ...categorias].map(categoria =>
+        '<button type="button" class="catalog-chip ' + (categoriaCatalogoAtiva === categoria ? 'active' : '') +
+        '" aria-pressed="' + (categoriaCatalogoAtiva === categoria) +
+        '" onclick="selecionarCategoriaCatalogo(\'' + escaparJS(categoria) + '\')">' + escapar(categoria) + '</button>'
+      ).join('');
+    }
+
+    let filtrados = treinamentosCatalogo.filter(t => {
+      const correspondeBusca = [t.titulo,t.descricao,t.categoria].some(valor => String(valor || '').toLocaleLowerCase('pt-BR').includes(busca));
+      const correspondeCategoria = categoriaCatalogoAtiva === 'Todas' || String(t.categoria || 'Geral').trim() === categoriaCatalogoAtiva;
+      return correspondeBusca && correspondeCategoria;
+    });
+    const progressoPorId = new Map((progressoCatalogo || []).map(p => [String(p.id),p]));
+    filtrados.sort((a,b) => {
+      if (ordenacao === 'az') return String(a.titulo).localeCompare(String(b.titulo),'pt-BR');
+      if (ordenacao === 'aulas') return Number(b.quantidadeAulas || 0) - Number(a.quantidadeAulas || 0);
+      const prioridade = p => p && p.status === 'Em andamento' ? 0 : p && p.status === 'Ainda não iniciado' ? 1 : 2;
+      return prioridade(progressoPorId.get(String(a.id))) - prioridade(progressoPorId.get(String(b.id))) || String(a.titulo).localeCompare(String(b.titulo),'pt-BR');
+    });
+
     const contador = document.getElementById('contadorCatalogo');
-    if (contador) contador.textContent = filtrados.length + (filtrados.length === 1 ? ' destino encontrado' : ' destinos encontrados');
+    if (contador) contador.textContent = filtrados.length + (filtrados.length === 1 ? ' destino' : ' destinos');
     if (!treinamentosCatalogo.length) {
-      destino.innerHTML = '<div class="card empty-state">Ainda não há destinos disponíveis. Novas jornadas aparecerão por aqui.</div>';
+      destino.innerHTML = '<div class="catalog-empty"><strong>Novas jornadas estão a caminho.</strong><p>Assim que novos treinamentos forem publicados, eles aparecerão aqui.</p></div>';
       return;
     }
     if (!filtrados.length) {
-      destino.innerHTML = '<div class="card empty-state"><strong>Nenhum destino encontrado.</strong><p class="muted">Tente outro nome ou tema.</p></div>';
+      destino.innerHTML = '<div class="catalog-empty"><strong>Nenhum destino encontrado.</strong><p>Experimente outro termo ou escolha uma categoria diferente.</p></div>';
       return;
     }
-    destino.innerHTML = filtrados.map(t => `
-      <article class="destination-card">
-        <div class="destination-info">
-          <span class="tag">${escapar(t.categoria)}</span>
-          <h3>${escapar(t.titulo)}</h3>
-          <p>${escapar(t.descricao)}</p>
-          <span class="muted">${t.quantidadeAulas} estação(ões) nesta jornada</span>
-        </div>
-        <button class="primary" onclick="abrirTreinamento('${escaparJS(t.id)}')">Ver jornada →</button>
-      </article>
-    `).join('');
+
+    let html = '';
+    const destaque = !busca && categoriaCatalogoAtiva === 'Todas' ? filtrados.find(t => {
+      const p = progressoPorId.get(String(t.id));
+      return p && p.status === 'Em andamento';
+    }) : null;
+    if (destaque) {
+      const p = progressoPorId.get(String(destaque.id));
+      html += '<section class="catalog-featured catalog-reveal" data-reveal><div class="catalog-featured-copy"><div class="eyebrow">Sua jornada continua</div><h3>' +
+        escapar(destaque.titulo) + '</h3><p>' + (p.aulasConcluidas || 0) + ' de ' +
+        (p.totalAulas || destaque.quantidadeAulas || 0) + ' estações conquistadas. Retome de onde você parou.</p></div>' +
+        '<button class="primary" onclick="abrirTreinamento(\'' + escaparJS(destaque.id) + '\')">Continuar jornada →</button></section>';
+    }
+
+    const grupos = new Map();
+    filtrados.forEach(t => {
+      const categoria = String(t.categoria || 'Geral').trim() || 'Geral';
+      if (!grupos.has(categoria)) grupos.set(categoria,[]);
+      grupos.get(categoria).push(t);
+    });
+    grupos.forEach((itens,categoria) => {
+      html += '<section class="catalog-group"><div class="catalog-group-heading"><h3>' + escapar(categoria) +
+        '</h3><span>' + itens.length + (itens.length === 1 ? ' jornada disponível' : ' jornadas disponíveis') +
+        '</span></div><div class="catalog-grid">';
+      itens.forEach(t => {
+        const p = progressoPorId.get(String(t.id));
+        const progresso = p && p.totalAulas ? '<div class="destination-progress"><div class="progress-bg"><div class="progress-fill" style="width:' +
+          Number(p.percentual || 0) + '%"></div></div><small>' + Number(p.percentual || 0) +
+          '% concluído · ' + escapar(p.status) + '</small></div>' : '';
+        html += '<article class="destination-card catalog-reveal" data-reveal><div class="destination-info"><span class="tag">' +
+          escapar(categoria) + '</span><h3>' + escapar(t.titulo) + '</h3><p>' + escapar(t.descricao) +
+          '</p>' + progresso + '</div><div class="destination-card-footer"><span class="muted">' +
+          Number(t.quantidadeAulas || 0) + ' estações</span><button class="primary" onclick="abrirTreinamento(\'' +
+          escaparJS(t.id) + '\')">Explorar →</button></div></article>';
+      });
+      html += '</div></section>';
+    });
+    destino.innerHTML = html;
+    prepararRevelacaoCatalogo();
   }
 
   function abrirEstacaoDoMapa(treinamentoId, aulaId) {
@@ -621,6 +739,7 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
 
   function carregarProgresso() {
     servidor('obterMeuProgresso', [], function(dados) {
+      progressoCatalogo = Array.isArray(dados.treinamentos) ? dados.treinamentos : [];
       document.getElementById('totalAulasInicio').textContent = dados.aulasConcluidas;
       document.getElementById('percentualInicio').textContent = dados.percentualGeral + '%';
       let html = '<div class="grid">' +
