@@ -209,11 +209,29 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
     tela.classList.add('active');
 
     document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-    const botaoAtivo = botao || document.querySelector('.nav-btn[onclick*="mostrarTela(\\'' + id + '\\'"]');
+    let botaoAtivo = botao || null;
+    if (!botaoAtivo) {
+      document.querySelectorAll('.nav-btn').forEach(el => {
+        const acao = el.getAttribute('onclick') || '';
+        if (acao.includes("mostrarTela('" + id + "'")) botaoAtivo = el;
+      });
+    }
     if (botaoAtivo) botaoAtivo.classList.add('active');
 
     salvarRota({view:id});
-    if (id === 'explorar') carregarCatalogo();
+    if (id === 'explorar') {
+      if (!restaurandoRota) {
+        treinamentoAtual = null;
+        aulaAtual = null;
+        document.getElementById('areaTreinamento').innerHTML = '';
+        document.getElementById('areaAula').innerHTML = '';
+        document.getElementById('areaTreinamento').style.display = 'none';
+        document.getElementById('areaAula').style.display = 'none';
+        document.getElementById('catalogo').style.display = 'block';
+        document.getElementById('ferramentasCatalogo').style.display = 'flex';
+      }
+      carregarCatalogo();
+    }
     if (id === 'progresso') carregarProgresso();
     if (id === 'administracao') carregarAdministracao();
   }
@@ -417,7 +435,9 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
       restaurandoRota = false;
     }, function() {
       restaurandoRota = false;
-      mostrarMensagem('areaAula', 'Não foi possível abrir esta estação. Tente novamente.', 'erro');
+      document.getElementById('areaAula').innerHTML = '<div class="card empty-state">Não foi possível abrir esta estação. Volte ao mapa e tente novamente.</div><button class="secondary" onclick="fecharAula()">← Voltar ao mapa</button>';
+      document.getElementById('areaTreinamento').style.display = 'none';
+      document.getElementById('areaAula').style.display = 'block';
     });
   }
 
