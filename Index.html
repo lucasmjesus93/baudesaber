@@ -294,6 +294,88 @@ input,textarea,select{min-width:0;max-width:100%}
 .workspace-panel,.lesson-reader,.card,.item{scroll-margin-block:16px}
 img,svg,video,iframe{max-width:100%}
 
+/* UX/UI — NAVEGAÇÃO ATIVA, EDIÇÃO EM TELA PRÓPRIA E RESPONSIVIDADE */
+.admin-tabs{align-items:stretch;gap:8px}
+.admin-tabs .admin-tab{flex:0 1 auto;min-width:0;padding:11px 16px;border:1px solid #dce3ec;background:#fff;color:#53647b;border-radius:12px;transition:background .18s,border-color .18s,color .18s,box-shadow .18s}
+.admin-tabs .admin-tab:hover{background:#f1f5fb;border-color:#b8c8df;transform:none;box-shadow:none}
+.admin-tabs .admin-tab.active{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 5px 14px #172b4d20}
+.admin-tabs .admin-tab.active:after{content:"";display:block;height:3px;margin:5px auto -7px;width:24px;border-radius:4px;background:var(--gold)}
+.nav-btn[aria-current="page"]{background:#eaf0fa;color:var(--blue);font-weight:850}
+.nav-btn[aria-current="page"] .nav-icon{background:var(--blue);color:#fff}
+.route-card{transition:border-color .2s,box-shadow .2s,background .2s}
+.route-card.module-current{border-color:#9fb6d8;background:#f8faff;box-shadow:0 0 0 3px #3766b112,0 8px 22px #172b4d0a}
+.station.selected{background:#eaf0fa;color:var(--navy);box-shadow:inset 3px 0 0 var(--blue);padding-left:8px}
+.station.selected .station-copy strong{color:var(--blue);font-weight:900}
+.station.selected .station-node{background:var(--gold);border-color:#bd892c;box-shadow:0 0 0 4px #f1bd5833}
+.editor-screen{width:100%;max-width:1040px;margin:0 auto;min-width:0}
+.editor-screen-heading{padding:clamp(18px,3vw,30px);margin-bottom:20px;border:1px solid #dce5f0;border-radius:20px;background:linear-gradient(135deg,#fffefa 0%,#f1f5fb 100%)}
+.editor-screen-heading>button{margin-bottom:22px}
+.editor-screen-heading h3{font-size:clamp(23px,3vw,30px);margin:5px 0 8px}
+.editor-screen-heading p{max-width:720px;margin:0;color:var(--muted);font-size:14px}
+.editor-step-indicator{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.editor-step-indicator span{padding:7px 11px;border-radius:20px;background:#edf0f4;color:#748094;font-size:11px;font-weight:750}
+.editor-step-indicator .done{background:#e6f4ec;color:#23734d}
+.editor-step-indicator .active{background:#e6edf9;color:var(--blue);box-shadow:inset 0 0 0 1px #c9d7ec}
+.editor-content-summary{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 15px;padding:16px 18px;border:1px solid var(--line);border-radius:15px;background:#fffefa}
+.editor-content-summary h3{margin:0}
+.editor-content-summary>strong{padding:8px 12px;border-radius:20px;background:#edf2fa;color:var(--navy);font-size:12px}
+.json-editor-intro{margin-bottom:18px}
+.json-module-editor{box-shadow:0 4px 14px #172b4d07}
+.json-module-heading{position:relative}
+.json-module-heading:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--blue)}
+.editor-lesson-kicker{font-size:10px;font-weight:850;letter-spacing:1.2px;color:var(--blue);margin-bottom:5px}
+.editor-section-divider{grid-column:1/-1;margin:12px 0 2px;padding:9px 11px;border-left:3px solid var(--gold);background:#fbf6e9;color:#705a2e;font-size:11px;font-weight:850}
+.json-editor-field textarea{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
+.editor-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:24px 0 8px;padding:18px 20px;border:1px solid #dce5f0;border-radius:17px;background:#fffefa;box-shadow:0 8px 24px #172b4d0b}
+.editor-footer-note{display:flex;flex-direction:column;gap:3px;min-width:0}
+.editor-footer-note strong{color:var(--navy);font-size:14px}
+.editor-footer-note span{color:var(--muted);font-size:12px;line-height:1.5}
+.editor-footer-actions{display:flex;gap:9px;flex-wrap:wrap}
+.editor-footer-actions button{min-height:48px}
+.editor-footer-actions #btnImportarConteudoFinal{background:var(--green);color:#fff}
+.editor-footer-actions #btnImportarConteudoFinal:disabled{opacity:.45}
+html,body{width:100%;max-width:100%;overflow-x:clip}
+.layout,main,.view,.view>*,.card,.item,.route-card,.lesson-reader,.editor-screen,.editor-screen *{min-width:0}
+main{width:100%;max-width:1500px}
+p,li,h1,h2,h3,h4,label,.muted,.tag,.station-copy strong,.station-copy small{overflow-wrap:anywhere;word-break:normal}
+.linha,.route-title,.lesson-meta,.section-heading,.catalog-group-heading{min-width:0;flex-wrap:wrap}
+.actions,.admin-tabs{max-width:100%}
+.actions>button,.admin-tabs>button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.item .linha>div,.route-title>div,.companion-tip>div:last-child{min-width:0;max-width:100%}
+input,textarea,select{min-width:0;max-width:100%}
+@media(max-width:800px){
+  aside{position:relative!important;top:auto!important;z-index:auto!important}
+  .admin-tabs{display:flex;flex-wrap:wrap}
+  .admin-tabs .admin-tab{flex:1 1 calc(50% - 8px)}
+  .editor-screen{width:100%}
+}
+@media(max-width:600px){
+  header{flex-wrap:wrap;align-items:center}
+  .usuario-topo{max-width:46%;white-space:normal;overflow-wrap:anywhere}
+  main{padding-inline:14px}
+  .admin-tabs{display:grid;grid-template-columns:1fr 1fr}
+  .admin-tabs .admin-tab{width:100%;padding:10px 8px;font-size:12px}
+  .editor-screen-heading{padding:16px;border-radius:16px}
+  .editor-screen-heading>button{width:100%;margin-bottom:18px}
+  .editor-step-indicator{display:grid;grid-template-columns:1fr;gap:6px}
+  .editor-step-indicator span{display:block}
+  .json-module-editor{border-radius:13px}
+  .json-lesson-editor{padding:14px 12px}
+  .json-editor-grid{grid-template-columns:minmax(0,1fr);gap:0}
+  .json-editor-field.full,.editor-section-divider{grid-column:1}
+  .json-editor-field textarea{font-size:16px;min-height:92px}
+  .editor-footer{align-items:stretch;padding:15px}
+  .editor-footer-actions{display:grid;grid-template-columns:1fr;width:100%}
+  .editor-footer-actions button{width:100%}
+  .editor-content-summary{align-items:flex-start;flex-direction:column}
+  .route-card.module-current{box-shadow:0 0 0 2px #3766b112}
+  .station.selected{padding-left:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  .route-card,.station,.admin-tabs .admin-tab{transition:none}
+}
+
+
 </style>
 </head>
 
@@ -333,11 +415,12 @@ img,svg,video,iframe{max-width:100%}
 <section class="view" id="explorar"><div class="eyebrow">Estação de partida</div><h2>Escolha seu próximo destino</h2><p class="subtitulo">Cada treinamento é uma nova linha de descobertas. Embarque quando quiser e avance no seu ritmo.</p><div class="catalog-discovery" id="ferramentasCatalogo"><div class="catalog-tools"><label class="sr-only" for="buscaTreinamentos">Buscar treinamento</label><span class="catalog-search-icon" aria-hidden="true">⌕</span><input id="buscaTreinamentos" type="search" placeholder="O que você quer aprender hoje?" oninput="filtrarCatalogo(this.value)" autocomplete="off"><label class="sr-only" for="ordenacaoCatalogo">Ordenar treinamentos</label><select id="ordenacaoCatalogo" onchange="filtrarCatalogo(document.getElementById(&quot;buscaTreinamentos&quot;).value)"><option value="recomendados">Recomendados</option><option value="az">Ordem alfabética</option><option value="aulas">Mais estações</option></select></div><div class="catalog-filter-heading"><span>Explore por tema</span><span id="contadorCatalogo" class="muted" aria-live="polite"></span></div><div id="filtrosCategoria" class="catalog-chips" aria-label="Filtrar por categoria"></div></div><div id="catalogo"></div><div id="areaTreinamento" class="workspace-panel"></div><div id="areaAula" class="workspace-panel"></div></section>
 <section class="view" id="progresso"><div class="eyebrow">Seu caminho até aqui</div><h2>Minha jornada</h2><p class="subtitulo">Cada estação conquistada representa algo novo que você aprendeu. Continue avançando!</p><div id="painelProgresso"></div><div class="companion-tip"><div class="companion-avatar">🐉</div><div><strong>Uma mensagem do Tico</strong><p>Olhe para trás e veja quantas estações você já conquistou. Seu próximo destino está esperando por você!</p></div></div></section>
 <section class="view" id="administracao"><div class="eyebrow">Painel de controle</div><h2>Estação de gestão</h2><p class="subtitulo">Organize destinos, prepare conteúdos e acompanhe quem embarca nessa jornada.</p>
-<div class="admin-tabs"><button class="primary" onclick="mostrarAdminAba('treinamentos')">Treinamentos</button><button class="secondary" onclick="mostrarAdminAba('conteudos')">Aulas e módulos</button><button id="btnAdminUsuarios" class="secondary" onclick="mostrarAdminAba('usuarios')">Participantes</button><button class="secondary" onclick="mostrarAdminAba('importacao')">Importar conteúdo</button></div><hr class="separador">
+<div class="admin-tabs" role="tablist" aria-label="Seções da estação de gestão"><button type="button" class="admin-tab" data-admin-tab="treinamentos" role="tab" aria-selected="true" onclick="mostrarAdminAba('treinamentos')">Treinamentos</button><button type="button" class="admin-tab" data-admin-tab="conteudos" role="tab" aria-selected="false" onclick="mostrarAdminAba('conteudos')">Aulas e módulos</button><button type="button" id="btnAdminUsuarios" class="admin-tab" data-admin-tab="usuarios" role="tab" aria-selected="false" onclick="mostrarAdminAba('usuarios')">Participantes</button><button type="button" class="admin-tab" data-admin-tab="importacao" role="tab" aria-selected="false" onclick="mostrarAdminAba('importacao')">Importar conteúdo</button></div><hr class="separador">
 <div id="adminTreinamentos"><div class="card"><h3 id="tituloFormTreinamento">Criar novo destino</h3><input type="hidden" id="treinamentoEditId"><label for="tituloTreinamento">Nome do treinamento</label><input id="tituloTreinamento" maxlength="150" placeholder="Ex.: Integração Institucional"><label for="descricaoTreinamento">Descrição</label><textarea id="descricaoTreinamento" maxlength="2000" placeholder="Conte o que será descoberto nesta jornada"></textarea><label for="categoriaTreinamento">Categoria</label><input id="categoriaTreinamento" placeholder="Ex.: Integração, Segurança, Liderança"><div class="actions"><button class="primary" onclick="salvarTreinamento()">Salvar destino</button><button class="secondary" onclick="limparFormTreinamento()">Cancelar</button></div><div class="mensagem" id="msgTreinamento"></div></div><div class="section-heading"><h3>Destinos cadastrados</h3></div><div id="listaAdminTreinamentos"></div></div>
 <div id="adminConteudos" class="hidden"><div class="card"><h3>Gerenciar estações e aulas</h3><label for="seletorTreinamentoAulas">Selecione um treinamento</label><select id="seletorTreinamentoAulas" onchange="carregarAulasAdmin()"><option value="">Selecione</option></select><div id="listaAulasAdmin"></div></div></div>
 <div id="adminUsuarios" class="hidden"><div class="card"><h3 id="tituloFormUsuario">Cadastrar participante</h3><input type="hidden" id="usuarioEditId"><label for="nomeUsuario">Nome</label><input id="nomeUsuario" placeholder="Nome completo"><label for="emailUsuario">E-mail Google</label><input id="emailUsuario" type="email" placeholder="email@exemplo.com"><label for="perfilUsuario">Perfil</label><select id="perfilUsuario"><option value="ALUNO">Aluno</option><option value="TREINADOR">Treinador</option><option value="ADMIN">Administrador</option></select><div class="actions"><button class="primary" onclick="salvarUsuario()">Salvar participante</button><button class="secondary" onclick="limparFormUsuario()">Cancelar</button></div><div class="mensagem" id="msgUsuario"></div></div><h3>Participantes cadastrados</h3><div id="listaUsuarios"></div></div>
 <div id="adminImportacao" class="hidden">
+  <div id="etapaImportacaoEntrada">
   <div class="card">
     <h3>1. Preparar conteúdo com IA</h3>
     <p class="muted">Escolha o treinamento e informe somente o tema. O Baú de Saber monta um prompt pedagógico padronizado para você usar no ChatGPT ou em outra IA.</p>
@@ -369,10 +452,26 @@ img,svg,video,iframe{max-width:100%}
         <div class="actions"><button class="secondary" onclick="validarCodigoJSON()">Validar código colado</button></div>
       </div>
     </div>
-    <div class="actions"><button class="primary" id="btnImportar" onclick="confirmarImportacao()" disabled>Importar conteúdo</button></div>
     <div class="mensagem" id="msgImportacao"></div>
-    <div id="previaJSON"></div>
   </div>
+  <section id="telaEdicaoConteudo" class="editor-screen hidden" aria-labelledby="tituloEdicaoConteudo">
+    <div class="editor-screen-heading">
+      <button type="button" class="secondary" onclick="voltarParaEntradaJSON()">← Voltar à importação</button>
+      <div class="eyebrow">Etapa final · Revisão pedagógica</div>
+      <h3 id="tituloEdicaoConteudo">Revise sua jornada</h3>
+      <p>Confira módulos, aulas e avaliações. Faça os ajustes necessários e valide as alterações antes de importar.</p>
+      <div class="editor-step-indicator"><span class="done">1 · Conteúdo recebido</span><span class="active">2 · Revisão e edição</span><span>3 · Importação</span></div>
+    </div>
+    <div class="mensagem" id="msgImportacaoEditor" aria-live="polite"></div>
+    <div id="corpoEditorConteudo"></div>
+    <div class="editor-footer">
+      <div class="editor-footer-note"><strong>Quase lá!</strong><span>Valide suas alterações e importe quando estiver tudo certo.</span></div>
+      <div class="editor-footer-actions">
+        <button type="button" class="secondary" onclick="aplicarRevisaoJSON()">Validar alterações</button>
+        <button type="button" class="primary" id="btnImportarConteudoFinal" onclick="confirmarImportacao()" disabled>Importar conteúdo</button>
+      </div>
+    </div>
+  </section>
 </div>
 </section></main></div>
 <script>
@@ -426,7 +525,13 @@ img,svg,video,iframe{max-width:100%}
         if (acao.includes("mostrarTela('" + id + "'")) botaoAtivo = el;
       });
     }
-    if (botaoAtivo) botaoAtivo.classList.add('active');
+    if (botaoAtivo) {
+      botaoAtivo.classList.add('active');
+      botaoAtivo.setAttribute('aria-current','page');
+    }
+    document.querySelectorAll('.nav-btn').forEach(el => {
+      if (el !== botaoAtivo) el.removeAttribute('aria-current');
+    });
 
     salvarRota({view:id});
     if (id === 'explorar') {
@@ -485,6 +590,13 @@ img,svg,video,iframe{max-width:100%}
 
     Object.values(ids).forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById(ids[aba]).classList.remove('hidden');
+    document.querySelectorAll('[data-admin-tab]').forEach(botao => {
+      const ativo = botao.dataset.adminTab === aba;
+      botao.classList.toggle('active', ativo);
+      botao.setAttribute('aria-selected', ativo ? 'true' : 'false');
+      if (ativo) botao.setAttribute('aria-current', 'page');
+      else botao.removeAttribute('aria-current');
+    });
 
     if (aba === 'treinamentos') carregarAdminTreinamentos();
     if (aba === 'conteudos') preencherSeletorAulas();
@@ -671,7 +783,7 @@ img,svg,video,iframe{max-width:100%}
         const percentualModulo = m.aulas.length
           ? Math.round(concluidasModulo / m.aulas.length * 100) : 0;
         html += `
-          <div class="route-card">
+          <div class="route-card" data-module-index="${indice}">
             <div class="route-title"><span class="route-line-badge" style="background:${cor}">${indice+1}</span><div style="flex:1"><span class="eyebrow">Linha ${indice+1}</span><h3 style="margin:0">${escapar(m.titulo)}</h3><small class="muted">${concluidasModulo} de ${m.aulas.length} estações · ${percentualModulo}%</small></div></div>
             <div class="progress-bg"><div class="progress-fill" style="width:${percentualModulo}%"></div></div>
             <div class="route-stations" style="--route-color:${cor}">
@@ -682,7 +794,7 @@ img,svg,video,iframe{max-width:100%}
                 const classe = feita ? 'concluida' : (proxima ? 'current' : '');
                 const estado = feita ? 'Estação conquistada' : (proxima ? 'Próxima parada' : 'Disponível para explorar');
                 return `
-                  <button class="station ${classe}" data-aula-id="${escapar(a.id)}" onclick="abrirAula('${escaparJS(a.id)}')"><span class="station-node"></span><span class="station-copy"><strong>${escapar(a.titulo)}</strong><small>Estação ${pos+1} · ${estado}</small></span></button>
+                  <button class="station ${classe}" data-aula-id="${escapar(a.id)}" data-module-index="${indice}" aria-current="${aulaParaAbrir && String(aulaParaAbrir) === String(a.id) ? "page" : "false"}" onclick="abrirAula('${escaparJS(a.id)}')"><span class="station-node"></span><span class="station-copy"><strong>${escapar(a.titulo)}</strong><small>Estação ${pos+1} · ${estado}</small></span></button>
                 `;
               }).join('')}
             </div>
@@ -719,7 +831,15 @@ img,svg,video,iframe{max-width:100%}
     if (!silencioso) salvarRota({view:'explorar',training:treinamentoAtual.id,lesson:id});
     servidor('obterConteudoAula', [treinamentoAtual.id, id], function(aula) {
       aulaAtual = aula;
-      document.querySelectorAll('.station').forEach(el => el.classList.toggle('current', el.dataset.aulaId === String(id)));
+      document.querySelectorAll('.station').forEach(el => {
+        const selecionada = el.dataset.aulaId === String(id);
+        el.classList.toggle('selected', selecionada);
+        el.setAttribute('aria-current', selecionada ? 'page' : 'false');
+      });
+      document.querySelectorAll('#areaTreinamento .route-card').forEach(modulo => {
+        modulo.classList.toggle('module-current',
+          Boolean(modulo.querySelector('.station.selected')));
+      });
       document.getElementById('areaTreinamento').style.display = 'none';
       document.getElementById('areaAula').style.display = 'block';
       renderizarAula(aula);
@@ -849,7 +969,13 @@ img,svg,video,iframe{max-width:100%}
     document.getElementById('areaAula').innerHTML = '';
     document.getElementById('areaAula').style.display = 'none';
     document.getElementById('areaTreinamento').style.display = 'block';
-    if (treinamentoAtual) salvarRota({view:'explorar',training:treinamentoAtual.id});
+    if (treinamentoAtual) {
+      salvarRota({view:'explorar',training:treinamentoAtual.id});
+      document.querySelectorAll('#areaTreinamento .route-card').forEach(modulo => {
+        modulo.classList.toggle('module-current',
+          Boolean(modulo.querySelector('.station.selected')));
+      });
+    }
     document.getElementById('areaTreinamento').scrollIntoView({behavior:'smooth'});
   }
 
@@ -1366,9 +1492,9 @@ img,svg,video,iframe{max-width:100%}
     textoJSON = texto;
     jsonValidado = null;
     conteudoEmEdicao = null;
-    document.getElementById('btnImportar').disabled = true;
-    document.getElementById('previaJSON').innerHTML = '';
-    mostrarMensagem('msgImportacao', 'Validando conteúdo...', 'ok');
+    document.getElementById('btnImportarConteudoFinal').disabled = true;
+    document.getElementById('corpoEditorConteudo').innerHTML = '';
+    mostrarStatusImportacao('Validando conteúdo...', 'ok');
 
     servidor('validarConteudoJSON', [textoJSON], function(r) {
       jsonValidado = r;
@@ -1381,18 +1507,18 @@ img,svg,video,iframe{max-width:100%}
         return;
       }
       renderizarRevisaoJSON(r);
-      document.getElementById('btnImportar').disabled = false;
-      mostrarMensagem('msgImportacao',
+      document.getElementById('btnImportarConteudoFinal').disabled = false;
+      mostrarStatusImportacao(
         (origem === 'arquivo' ? 'Arquivo' : origem === 'colado' ? 'Código colado' : 'Conteúdo') +
-        ' validado. Você pode revisar os módulos e as aulas antes de importar.', 'ok');
-      document.getElementById('previaJSON').scrollIntoView({behavior:'smooth', block:'nearest'});
+        ' validado. Revise o conteúdo e, se fizer alterações, valide novamente antes de importar.', 'ok');
+      document.getElementById('telaEdicaoConteudo').scrollIntoView({behavior:'smooth', block:'start'});
     }, function(err) {
       jsonValidado = null;
       conteudoEmEdicao = null;
       textoJSON = '';
-      document.getElementById('btnImportar').disabled = true;
-      document.getElementById('previaJSON').innerHTML = '';
-      mostrarMensagem('msgImportacao', err.message || 'Não foi possível validar o JSON.', 'erro');
+      document.getElementById('btnImportarConteudoFinal').disabled = true;
+      document.getElementById('corpoEditorConteudo').innerHTML = '';
+      mostrarStatusImportacao(err.message || 'Não foi possível validar o JSON.', 'erro');
     });
   }
 
@@ -1414,10 +1540,9 @@ img,svg,video,iframe{max-width:100%}
 
   function renderizarRevisaoJSON(resumo) {
     if (!conteudoEmEdicao) return;
-    let html = '<div class="card json-editor"><h3>Prévia e revisão do conteúdo</h3>' +
-      '<p class="muted">' + resumo.totalModulos + ' módulo(s) · ' + resumo.totalAulas +
-      ' aula(s). Revise os textos abaixo e faça ajustes antes de importar.</p>' +
-      '<div class="json-editor-intro"><strong>Você pode editar:</strong> nomes dos módulos e aulas, objetivos, explicações, exemplos, atividades, resumos e questões. As alterações só entram na plataforma depois de clicar em “Aplicar ajustes e validar”.</div>';
+    let html = '<div class="editor-content-summary"><div><span class="eyebrow">Conteúdo validado</span><h3>Mapa da jornada</h3></div>' +
+      '<strong>' + resumo.totalModulos + ' módulos · ' + resumo.totalAulas + ' aulas</strong></div>' +
+      '<div class="json-editor-intro"><strong>Revise com calma.</strong> Você pode editar nomes dos módulos e aulas, objetivos, explicações, exemplos, atividades, resumos e questões. Nada será importado até sua confirmação no final desta tela.</div>';
 
     conteudoEmEdicao.modules.forEach((modulo, mi) => {
       html += '<section class="json-module-editor"><div class="json-module-heading">' +
@@ -1426,14 +1551,15 @@ img,svg,video,iframe{max-width:100%}
         '</div>';
       modulo.lessons.forEach((aula, ai) => {
         const base = 'modules.' + mi + '.lessons.' + ai;
-        html += '<div class="json-lesson-editor"><h4>Estação ' + (ai + 1) + ' — ' + escapar(aula.title) + '</h4>' +
+        html += '<div class="json-lesson-editor"><div class="editor-lesson-kicker">ESTAÇÃO ' + (ai + 1) + '</div><h4>' + escapar(aula.title) + '</h4>' +
           '<div class="json-editor-grid">' +
           campoEditorJSON('Título da aula',base + '.title',aula.title,{full:true}) +
           campoEditorJSON('Objetivos (um por linha)',base + '.objectives',aula.objectives,{full:true,lines:true}) +
           campoEditorJSON('Introdução',base + '.introduction',aula.introduction,{full:true,long:true});
         (aula.sections || []).forEach((secao, si) => {
-          html += campoEditorJSON('Seção ' + (si + 1) + ' — título',base + '.sections.' + si + '.heading',secao.heading,{full:true}) +
-            campoEditorJSON('Seção ' + (si + 1) + ' — explicação',base + '.sections.' + si + '.body',secao.body,{full:true,long:true});
+          html += '<div class="editor-section-divider">Seção ' + (si + 1) + '</div>' +
+            campoEditorJSON('Título da seção',base + '.sections.' + si + '.heading',secao.heading,{full:true}) +
+            campoEditorJSON('Explicação',base + '.sections.' + si + '.body',secao.body,{full:true,long:true});
         });
         if (Array.isArray(aula.examples)) {
           html += campoEditorJSON('Exemplos (um por linha)',base + '.examples',aula.examples,{full:true,lines:true,long:true});
@@ -1444,20 +1570,33 @@ img,svg,video,iframe{max-width:100%}
           campoEditorJSON('Resumo da aula',base + '.summary',aula.summary,{full:true,long:true});
         (aula.assessment && aula.assessment.questions || []).forEach((questao, qi) => {
           const qbase = base + '.assessment.questions.' + qi;
-          html += '<div class="json-editor-field full"><label>Questão ' + (qi + 1) + '</label></div>' +
+          html += '<div class="editor-section-divider">Questão ' + (qi + 1) + '</div>' +
             campoEditorJSON('Enunciado',qbase + '.question',questao.question,{full:true,long:true}) +
             campoEditorJSON('Alternativas (uma por linha)',qbase + '.options',questao.options,{full:true,lines:true}) +
             campoEditorJSON('Alternativa correta',qbase + '.correctAnswer',questao.correctAnswer,{select:questao.options || []}) +
-            campoEditorJSON('Explicação da resposta',qbase + '.explanation',questao.explanation,{full:true});
+            campoEditorJSON('Explicação da resposta',qbase + '.explanation',questao.explanation,{full:true,long:true});
         });
         html += '</div></div>';
       });
       html += '</section>';
     });
+    document.getElementById('etapaImportacaoEntrada').classList.add('hidden');
+    document.getElementById('telaEdicaoConteudo').classList.remove('hidden');
+    document.getElementById('corpoEditorConteudo').innerHTML = html;
+    document.getElementById('btnImportarConteudoFinal').disabled = false;
+  }
 
-    html += '<div class="json-editor-actions"><p>Após aplicar, a plataforma validará novamente o conteúdo.</p>' +
-      '<button type="button" class="primary" onclick="aplicarRevisaoJSON()">Aplicar ajustes e validar</button></div></div>';
-    document.getElementById('previaJSON').innerHTML = html;
+  function voltarParaEntradaJSON() {
+    document.getElementById('telaEdicaoConteudo').classList.add('hidden');
+    document.getElementById('etapaImportacaoEntrada').classList.remove('hidden');
+    document.getElementById('etapaImportacaoEntrada').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  function mostrarStatusImportacao(texto,tipo) {
+    const telaEdicao = document.getElementById('telaEdicaoConteudo');
+    const id = telaEdicao && !telaEdicao.classList.contains('hidden')
+      ? 'msgImportacaoEditor' : 'msgImportacao';
+    mostrarMensagem(id,texto,tipo);
   }
 
   function definirValorCaminhoJSON(objeto, caminho, valor) {
@@ -1476,11 +1615,24 @@ img,svg,video,iframe{max-width:100%}
 
   function aplicarRevisaoJSON() {
     if (!conteudoEmEdicao) return;
-    document.querySelectorAll('#previaJSON [data-json-path]').forEach(campo => {
+    document.querySelectorAll('#corpoEditorConteudo [data-json-path]').forEach(campo => {
       definirValorCaminhoJSON(conteudoEmEdicao,campo.dataset.jsonPath,campo.value);
     });
-    const texto = JSON.stringify(conteudoEmEdicao);
-    prepararValidacaoJSON(texto,'editado');
+    const textoAtualizado = JSON.stringify(conteudoEmEdicao);
+    document.getElementById('btnImportarConteudoFinal').disabled = true;
+    mostrarStatusImportacao('Conferindo as alterações...', 'ok');
+    servidor('validarConteudoJSON',[textoAtualizado],function(resumo) {
+      textoJSON = textoAtualizado;
+      jsonValidado = resumo;
+      document.getElementById('btnImportarConteudoFinal').disabled = false;
+      mostrarStatusImportacao('Alterações validadas. O conteúdo está pronto para ser importado.', 'ok');
+      const resumoTopo = document.querySelector('.editor-content-summary strong');
+      if (resumoTopo) resumoTopo.textContent = resumo.totalModulos + ' módulos · ' + resumo.totalAulas + ' aulas';
+    },function(erro) {
+      jsonValidado = null;
+      document.getElementById('btnImportarConteudoFinal').disabled = true;
+      mostrarStatusImportacao(erro.message || 'Há ajustes que precisam ser corrigidos antes da importação.', 'erro');
+    });
   }
 
   function validarArquivo() {
@@ -1531,11 +1683,16 @@ img,svg,video,iframe{max-width:100%}
     )) return;
 
     servidor('importarConteudoJSON', [treinamento, textoJSON], function(r) {
-      mostrarMensagem('msgImportacao', r.mensagem, 'ok');
+      mostrarStatusImportacao(r.mensagem, 'ok');
       document.getElementById('arquivoJSON').value = '';
       document.getElementById('codigoJSON').value = '';
-      document.getElementById('previaJSON').innerHTML = '';
-      document.getElementById('btnImportar').disabled = true;
+      document.getElementById('corpoEditorConteudo').innerHTML = '';
+      document.getElementById('telaEdicaoConteudo').classList.add('hidden');
+      document.getElementById('etapaImportacaoEntrada').classList.remove('hidden');
+      document.getElementById('btnImportarConteudoFinal').disabled = true;
+      document.getElementById('msgImportacao').textContent = r.mensagem;
+      document.getElementById('msgImportacao').className = 'mensagem ok';
+      document.getElementById('msgImportacaoEditor').className = 'mensagem';
       jsonValidado = null;
       conteudoEmEdicao = null;
       textoJSON = '';
@@ -1573,6 +1730,17 @@ img,svg,video,iframe{max-width:100%}
     const arquivoJSON = document.getElementById('arquivoJSON');
     if (codigoJSON) codigoJSON.addEventListener('input', invalidarValidacaoJSON);
     if (arquivoJSON) arquivoJSON.addEventListener('change', invalidarValidacaoJSON);
+    const corpoEditor = document.getElementById('corpoEditorConteudo');
+    if (corpoEditor) {
+      const invalidarEdicao = function() {
+        if (!jsonValidado) return;
+        jsonValidado = null;
+        document.getElementById('btnImportarConteudoFinal').disabled = true;
+        mostrarStatusImportacao('Há alterações ainda não validadas. Clique em “Validar alterações” antes de importar.', 'ok');
+      };
+      corpoEditor.addEventListener('input', invalidarEdicao);
+      corpoEditor.addEventListener('change', invalidarEdicao);
+    }
     iniciar();
   });
 </script>
