@@ -377,6 +377,14 @@ input,textarea,select{min-width:0;max-width:100%}
 
 
 /* Sincronização da versão publicada com o estado atual da branch principal. */
+
+/* BRIEFING FLEXÍVEL PARA CRIAÇÃO DE CONTEÚDO */
+.creation-options{margin:20px 0 12px;padding:19px;border:1px solid #dce5f0;border-radius:16px;background:linear-gradient(145deg,#fffefa,#f5f7fb)}
+.creation-options-heading{display:flex;flex-direction:column;gap:5px;margin-bottom:15px}.creation-options-heading strong{color:var(--navy);font-size:14px}.creation-options-heading span,.creation-flexibility{color:var(--muted);font-size:12px;line-height:1.6}
+.creation-options-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 15px}.creation-options-grid>div{min-width:0}.creation-options-grid input,.creation-options-grid select{margin-top:7px;margin-bottom:12px;font-size:13px}.creation-flexibility{margin:2px 0 14px;padding:11px 13px;border-left:3px solid var(--gold);background:#fbf6e9}
+.lesson-route-progress{height:5px;margin-top:15px;background:#e9edf3;border-radius:9px;overflow:hidden}.lesson-route-progress span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--gold));border-radius:9px;transition:width .25s}
+.lesson-station-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 0 20px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#f7f9fc}.lesson-station-nav span{color:var(--muted);font-size:11px;font-weight:800;white-space:nowrap}.lesson-station-nav button{min-width:0}.lesson-station-nav-bottom{margin-top:20px;margin-bottom:0;border:0;border-top:1px solid var(--line);border-radius:0;padding:18px 0 0;background:transparent}
+@media(max-width:700px){.creation-options{padding:14px}.creation-options-grid{grid-template-columns:1fr;gap:0}.lesson-station-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lesson-station-nav span{grid-column:1/-1;grid-row:1;text-align:center}.lesson-station-nav button{width:100%;min-height:46px}.lesson-station-nav-bottom{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 
@@ -429,7 +437,21 @@ input,textarea,select{min-width:0;max-width:100%}
     <select id="treinamentoImportacao"><option value="">Selecione um treinamento</option></select>
     <label for="temaConteudo">Tema que deseja ensinar</label>
     <input id="temaConteudo" maxlength="180" placeholder="Ex.: Comunicação não violenta no ambiente de trabalho">
-    <div class="actions"><button class="primary" onclick="gerarPromptPedagogico()">Gerar prompt pedagógico</button></div>
+    <div class="creation-options">
+      <div class="creation-options-heading"><strong>Personalize a experiência de aprendizagem</strong><span>Defina apenas o que fizer sentido. A IA terá liberdade para desenvolver a melhor estrutura.</span></div>
+      <div class="creation-options-grid">
+        <div><label for="nivelComplexidade">Nível de complexidade</label><select id="nivelComplexidade"><option value="Iniciante">Iniciante — conceitos fundamentais e linguagem simples</option><option value="Intermediário" selected>Intermediário — aplicação e relações entre conceitos</option><option value="Avançado">Avançado — análise crítica e situações complexas</option><option value="Progressivo">Progressivo — começa no básico e evolui até o avançado</option><option value="Adaptativo">A IA define o nível mais adequado ao tema</option></select></div>
+        <div><label for="profundidadeConteudo">Profundidade do conteúdo</label><select id="profundidadeConteudo"><option value="Essencial">Essencial — direto ao ponto</option><option value="Equilibrada" selected>Equilibrada — explicação e aplicação</option><option value="Aprofundada">Aprofundada — maior detalhamento e nuances</option><option value="Livre">A IA decide conforme a necessidade de cada assunto</option></select></div>
+        <div><label for="abordagemConteudo">Abordagem pedagógica</label><select id="abordagemConteudo"><option value="Prática">Prática — foco em como fazer</option><option value="Estudos de caso">Estudos de caso e situações reais</option><option value="Narrativa">Narrativa — histórias e desafios</option><option value="Conceitual">Conceitual — fundamentos e explicações</option><option value="Mista" selected>Mista — combina explicação, prática e reflexão</option><option value="Livre">A IA escolhe a melhor abordagem</option></select></div>
+        <div><label for="duracaoAula">Duração estimada por aula</label><select id="duracaoAula"><option value="5 a 10 minutos">5 a 10 minutos — microlearning</option><option value="10 a 15 minutos" selected>10 a 15 minutos</option><option value="20 a 30 minutos">20 a 30 minutos</option><option value="30 a 45 minutos">30 a 45 minutos</option><option value="Livre">Variável, conforme a complexidade</option></select></div>
+        <div><label for="publicoConteudo">Público-alvo</label><input id="publicoConteudo" maxlength="180" placeholder="Ex.: novos colaboradores, lideranças, equipe operacional"></div>
+        <div><label for="objetivoConteudo">Resultado esperado</label><input id="objetivoConteudo" maxlength="240" placeholder="Ex.: aplicar o conhecimento na rotina de trabalho"></div>
+      </div>
+      <p class="creation-flexibility">Você poderá combinar essas escolhas com instruções específicas no campo de contexto. A IA poderá propor a quantidade de módulos, aulas e atividades mais adequada ao tema.</p>
+      <label for="contextoAdicional">Orientações adicionais (opcional)</label>
+      <textarea id="contextoAdicional" rows="3" maxlength="1200" placeholder="Ex.: considere a realidade de uma empresa brasileira, use exemplos do setor offshore e destaque situações práticas."></textarea>
+    </div>
+    <div class="actions"><button class="primary" onclick="gerarPromptPedagogico()">Gerar prompt personalizado</button></div>
     <div id="areaPromptPedagogico" class="hidden">
       <label for="promptPedagogico">Prompt pronto para copiar</label>
       <textarea id="promptPedagogico" rows="12" readonly></textarea>
@@ -858,16 +880,36 @@ input,textarea,select{min-width:0;max-width:100%}
     });
   }
 
+  function navegarEstacao(direcao) {
+    if (!treinamentoAtual || !aulaAtual) return;
+    const todas = treinamentoAtual.modulos.flatMap(modulo => modulo.aulas);
+    const indice = todas.findIndex(item => String(item.id) === String(aulaAtual.id));
+    const destino = todas[indice + Number(direcao)];
+    if (!destino) return;
+    abrirAula(destino.id);
+  }
+
   function renderizarAula(aula) {
     const c = aula.conteudo;
+    const todasAulas = treinamentoAtual ? treinamentoAtual.modulos.flatMap(modulo => modulo.aulas) : [];
+    const indiceAula = todasAulas.findIndex(item => String(item.id) === String(aula.id));
+    const anterior = indiceAula > 0 ? todasAulas[indiceAula - 1] : null;
+    const proxima = indiceAula >= 0 && indiceAula < todasAulas.length - 1 ? todasAulas[indiceAula + 1] : null;
+    const numeroEstacao = Math.max(0, indiceAula) + 1;
     let html = `
       <article class="card conteudo lesson-reader">
         <button class="secondary" onclick="fecharAula()">← Voltar ao mapa de estações</button>
         <div class="lesson-heading">
           <div class="eyebrow">Estação de aprendizagem</div>
           <h2>${escapar(aula.titulo)}</h2>
-          <div class="lesson-meta"><span class="tag">${escapar(aula.modulo || 'Sua jornada')}</span><span class="muted">Leia no seu ritmo · Você está no controle da viagem</span></div>
+          <div class="lesson-meta"><span class="tag">${escapar(aula.modulo || 'Sua jornada')}</span><span class="muted">Estação ${numeroEstacao} de ${todasAulas.length} · Leia no seu ritmo</span></div>
+          <div class="lesson-route-progress"><span style="width:${todasAulas.length ? numeroEstacao / todasAulas.length * 100 : 0}%"></span></div>
         </div>
+        <nav class="lesson-station-nav" aria-label="Navegação entre estações">
+          <button class="secondary" onclick="navegarEstacao(-1)" ${anterior ? '' : 'disabled'}>← Estação anterior</button>
+          <span>Estação ${numeroEstacao} / ${todasAulas.length}</span>
+          <button class="primary" onclick="navegarEstacao(1)" ${proxima ? '' : 'disabled'}>Próxima estação →</button>
+        </nav>
         <div class="companion-tip"><div class="companion-avatar">🐉</div><div><strong>Tico diz: vamos nessa!</strong><p>Uma ideia de cada vez. Faça pausas, releia quando quiser e conecte o que aprender com situações do dia a dia.</p></div></div>
         <div class="lesson-body">
       `;
@@ -933,6 +975,10 @@ input,textarea,select{min-width:0;max-width:100%}
           <div><strong>Chegou ao fim desta estação?</strong><p class="muted">Quando estiver pronto, registre sua conclusão e avance na jornada.</p></div>
           <button class="success" onclick="concluirAula()">Marcar aula como concluída</button>
           <div id="msgConclusao" class="mensagem"></div>
+          <nav class="lesson-station-nav lesson-station-nav-bottom" aria-label="Avançar ou retornar entre estações">
+            <button class="secondary" onclick="navegarEstacao(-1)" ${anterior ? '' : 'disabled'}>← Anterior</button>
+            <button class="primary" onclick="navegarEstacao(1)" ${proxima ? '' : 'disabled'}>Próxima estação →</button>
+          </nav>
         </div>
       </article>
     `;
@@ -1387,6 +1433,13 @@ input,textarea,select{min-width:0;max-width:100%}
 
     const descricao = (window.treinamentosImportacao || [])
       .find(t => t.id === treinamentoId)?.descricao || '';
+    const complexidade = document.getElementById('nivelComplexidade').value;
+    const profundidade = document.getElementById('profundidadeConteudo').value;
+    const abordagem = document.getElementById('abordagemConteudo').value;
+    const duracao = document.getElementById('duracaoAula').value;
+    const publico = document.getElementById('publicoConteudo').value.trim() || 'Público geral do treinamento';
+    const resultadoEsperado = document.getElementById('objetivoConteudo').value.trim() || 'Desenvolver conhecimentos e capacidades aplicáveis ao tema';
+    const contextoAdicional = document.getElementById('contextoAdicional').value.trim() || 'Nenhuma orientação adicional.';
 
     const exemplo = {
       schemaVersion: 1,
@@ -1424,17 +1477,29 @@ input,textarea,select{min-width:0;max-width:100%}
       'Descrição: ' + (descricao || 'Não informada. Considere o nome do treinamento e o tema.'),
       'Tema solicitado: ' + tema,
       '',
-      'ORIENTAÇÕES PEDAGÓGICAS',
-      '1. Desenvolva o tema com profundidade adequada, progressão lógica e linguagem acessível em português do Brasil.',
-      '2. Não invente leis, normas, dados, pesquisas, estatísticas ou referências. Quando mencionar informações técnicas ou normativas, seja preciso e sinalize limites ou necessidade de atualização.',
-      '3. Organize o conteúdo em módulos e aulas com títulos objetivos. Defina a quantidade necessária para ensinar o tema sem fragmentar excessivamente nem deixar lacunas importantes.',
-      '4. Cada aula deve ter objetivos de aprendizagem claros e verificáveis, introdução contextualizada, seções explicativas substanciais, exemplos práticos, atividade de aplicação, resumo e avaliação.',
-      '5. Explique conceitos e termos técnicos na primeira ocorrência. Use situações concretas, exemplos variados e orientações aplicáveis.',
-      '6. Evite repetição entre aulas, textos genéricos, perguntas triviais e conteúdo superficial. Garanta coerência entre objetivos, explicações, atividade e avaliação.',
-      '7. Cada aula deve conter de 3 a 5 questões de múltipla escolha, com 4 alternativas cada, apenas uma resposta correta e explicação didática da resposta.',
-      '8. O campo correctAnswer deve ser o índice numérico da alternativa correta, começando em zero: 0 para a primeira, 1 para a segunda, e assim por diante.',
-      '9. Não inclua HTML, Markdown, comentários, cercas de código ou texto antes/depois do JSON.',
-      '10. Produza um único objeto JSON válido, sem vírgulas finais, compatível com schemaVersion 1.',
+      'CONFIGURAÇÃO DA EXPERIÊNCIA',
+      'Nível de complexidade: ' + complexidade,
+      'Profundidade: ' + profundidade,
+      'Abordagem pedagógica: ' + abordagem,
+      'Duração estimada por aula: ' + duracao,
+      'Público-alvo: ' + publico,
+      'Resultado esperado: ' + resultadoEsperado,
+      'Orientações adicionais: ' + contextoAdicional,
+      '',
+      'DIRETRIZES PEDAGÓGICAS — USE COMO REFERÊNCIA, NÃO COMO FÓRMULA RÍGIDA',
+      '1. Desenvolva uma jornada coerente, com progressão lógica e linguagem adequada ao público. Ajuste vocabulário, exemplos e ritmo ao nível definido.',
+      '2. A configuração de profundidade orienta o grau de detalhamento, não uma quantidade fixa de palavras ou seções.',
+      '3. Escolha livremente a quantidade de módulos, aulas e seções necessária para atingir o resultado esperado. Não force divisão artificial nem limite o conteúdo a um número predeterminado.',
+      '4. Varie a experiência: pode usar explicações, demonstrações, cenários, dilemas, estudos de caso, perguntas de reflexão, exercícios guiados ou desafios, conforme o tema e a abordagem.',
+      '5. Mantenha os componentes essenciais do formato para que a plataforma consiga importar e apresentar a aula. Exemplos podem ser incluídos quando agregarem valor; não crie exemplos artificiais.',
+      '6. Atividades devem exigir aplicação ou reflexão real, e não apenas repetir o texto. Adeque a carga à duração estimada.',
+      '7. Elabore avaliação coerente com os objetivos. Use de 2 a 5 questões por aula, salvo se o tema exigir outra estratégia de verificação; cada questão deve ter alternativas plausíveis, apenas uma correta e explicação didática.',
+      '8. Não invente leis, normas, dados, pesquisas, estatísticas ou referências. Em temas sujeitos a atualização, indique o que precisa ser conferido e a data de referência quando houver fonte confiável.',
+      '9. Explique termos técnicos na primeira ocorrência, evite redundância e conecte os conceitos à realidade do público-alvo.',
+      '10. Se uma escolha do briefing não combinar com o tema, adapte-a e justifique brevemente dentro do próprio conteúdo quando isso ajudar o aluno.',
+      '11. O campo correctAnswer deve ser o índice numérico da alternativa correta, começando em zero.',
+      '12. Não inclua HTML, Markdown, comentários, cercas de código ou texto antes/depois do JSON.',
+      '13. Produza um único objeto JSON válido, sem vírgulas finais, compatível com schemaVersion 1.',
       '',
       'FORMATO OBRIGATÓRIO',
       JSON.stringify(exemplo, null, 2),
@@ -1443,15 +1508,16 @@ input,textarea,select{min-width:0;max-width:100%}
       '- A raiz deve conter exatamente a propriedade schemaVersion com valor 1 e a propriedade modules como uma lista.',
       '- Cada módulo deve conter title e lessons.',
       '- Cada aula deve conter title, objectives (lista), introduction, sections (lista de objetos heading/body), activity, summary e assessment.questions.',
-      '- examples é opcional, mas recomendado.',
+      '- Use a quantidade de seções, módulos e aulas necessária; a estrutura é um contrato de importação, não um roteiro de redação.',
+      '- examples é opcional. Inclua somente quando contribuir para a aprendizagem.',
       '- Em activity, use um objeto com a propriedade description.',
-      '- Em assessment.questions, cada questão deve conter question, options, correctAnswer e explanation.',
+      '- Em assessment.questions, cada questão deve conter question, options, correctAnswer e explanation. Use de 2 a 5 questões, conforme o nível e o tema.',
       '- Responda somente com o JSON final completo, pronto para ser salvo em arquivo .json e importado no Baú de Saber.'
     ].join('\n');
 
     document.getElementById('promptPedagogico').value = prompt;
     document.getElementById('areaPromptPedagogico').classList.remove('hidden');
-    mostrarMensagem('msgPromptPedagogico', 'Prompt preparado. Copie e cole em uma IA para gerar o conteúdo.', 'ok');
+    mostrarMensagem('msgPromptPedagogico', 'Briefing aplicado. A IA terá liberdade para definir a melhor organização do conteúdo dentro do formato compatível com a plataforma.', 'ok');
     document.getElementById('areaPromptPedagogico').scrollIntoView({behavior:'smooth', block:'nearest'});
   }
 
