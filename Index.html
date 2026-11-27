@@ -20,6 +20,23 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
 .route-card{background:#fffefa;border:1px solid var(--line);border-radius:19px;padding:19px;margin:13px 0;box-shadow:0 4px 16px #172b4d08}.route-title{display:flex;align-items:center;gap:11px;margin-bottom:15px}.route-line-badge{width:34px;height:34px;display:grid;place-items:center;background:var(--blue);color:#fff;border-radius:50%;font-size:12px;font-weight:900;flex:none}.route-stations{position:relative;padding:4px 0 4px 22px;margin-left:8px}.route-stations:before{content:"";position:absolute;left:7px;top:13px;bottom:14px;width:5px;background:var(--route-color,var(--blue));border-radius:6px;opacity:.8}.station{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px 9px 0;margin:3px 0;background:transparent;text-align:left;color:var(--ink);box-shadow:none;border-radius:10px}.station:hover{background:#f2f5fa;box-shadow:none;transform:none}.station-node{position:absolute;left:-21px;width:17px;height:17px;border:4px solid var(--route-color,var(--blue));background:#fffefa;border-radius:50%;z-index:1}.station-copy{display:flex;flex-direction:column;gap:3px}.station-copy strong{font-size:12px}.station-copy small{font-size:10px;color:var(--muted)}.station.current .station-node{background:var(--gold);border-color:#bd892c;box-shadow:0 0 0 4px #f1bd5833}.station.current strong{color:var(--blue);font-weight:900}.station.concluida .station-node{background:var(--green);border-color:var(--green)}.station.concluida strong:after{content:" ✓";color:var(--green)}
 .item .linha>div{min-width:200px;flex:1}.aula-btn{display:block;width:100%;text-align:left;background:#f3f6fa;color:var(--ink);margin:6px 0;padding:13px}.conteudo{line-height:1.75;overflow-wrap:anywhere}.conteudo h3{margin-top:24px}.conteudo li{margin-bottom:7px}.questao{background:#f4f6fa;padding:15px;border-radius:12px;margin:12px 0}.opcao{display:flex;gap:9px;align-items:flex-start;margin:10px 0;font-weight:normal}.opcao input{width:auto;margin:2px 0}
 .mensagem{padding:12px 14px;border-radius:10px;margin:12px 0;display:none;line-height:1.5;font-size:13px}.mensagem.ok{display:block;background:#e5f4ec;color:#17633e}.mensagem.erro{display:block;background:#fae9e9;color:#922e2e}.hidden{display:none!important}.separador{border:0;border-top:1px solid var(--line);margin:20px 0}.admin-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}
+
+/* UNIVERSO TOM & TICO */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);align-items:center;gap:18px;min-height:330px;background:radial-gradient(circle at 78% 24%,#315b91 0,#203e68 34%,#172b4d 72%);border:1px solid #ffffff18}
+.hero-copy{position:relative;z-index:2}.hero h2{max-width:590px}.hero-scene{position:relative;z-index:1;min-width:0;align-self:stretch;display:flex;align-items:center;justify-content:center}
+.hero-scene svg{width:100%;max-width:430px;height:auto;filter:drop-shadow(0 18px 20px #07162b55);overflow:visible}
+.hero-scene:before{content:"";position:absolute;width:76%;height:76%;border-radius:50%;background:#f1bd5817;filter:blur(25px)}
+.hero .hero-story{font-size:13px;color:#e7edf7;max-width:530px;margin:13px 0 22px}
+.companion-tip{display:flex;align-items:center;gap:13px;padding:15px 17px;border-radius:16px;background:linear-gradient(120deg,#eaf2ff,#fff8e9);border:1px solid #dce6f4;margin:15px 0;color:#34445d}
+.companion-avatar{width:48px;height:48px;flex:none;border-radius:15px;background:#3766b1;color:white;display:grid;place-items:center;font-size:27px;box-shadow:inset 0 -4px 0 #244a82}
+.companion-tip strong{display:block;color:#172b4d;font-size:13px;margin-bottom:3px}.companion-tip p{margin:0;font-size:12px;line-height:1.5;color:#52627a}
+.journey-step{position:relative;overflow:hidden}.journey-step:after{content:"";position:absolute;width:62px;height:62px;border:7px solid #3766b115;border-radius:50%;right:-18px;bottom:-20px}
+.journey-step .tag{position:relative;z-index:1}
+.journey-destination{display:flex;align-items:center;gap:12px;padding:16px 18px;background:#172b4d;border-radius:17px;color:#fff;margin-top:16px}
+.journey-destination .destination-star{font-size:28px;color:#f1bd58}.journey-destination strong{display:block;color:#fff}.journey-destination small{color:#d5dfed}
+@media(max-width:800px){.hero{grid-template-columns:1fr;gap:4px}.hero-scene{max-height:210px;overflow:hidden}.hero-scene svg{max-width:310px;width:85%}}
+@media(max-width:480px){.hero{grid-template-columns:1fr}.hero-scene{max-height:175px}.hero-scene svg{max-width:260px}.companion-tip{padding:12px}.companion-avatar{width:42px;height:42px}}
+
 @media(max-width:800px){.layout{display:block}aside{position:sticky;top:0;z-index:10;display:flex;flex-direction:row;overflow-x:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);gap:4px}.nav-caption,.side-note{display:none}.nav-btn{width:auto;white-space:nowrap;padding:9px 12px;font-size:12px;flex:none}.nav-icon{width:24px;height:24px}main{padding:20px 15px}header{padding:14px 17px}.brand h1{font-size:18px}.brand-mark{width:37px;height:37px}.usuario-topo{font-size:10px;padding:7px 9px}}
 @media(max-width:480px){.hero{border-radius:18px;padding:24px 20px}.hero h2{font-size:28px}.grid{grid-template-columns:1fr 1fr;gap:9px}.card{padding:15px}.stat{font-size:25px}.stat-card{gap:9px}.stat-icon{width:36px;height:36px}.usuario-topo{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 </style>
@@ -35,19 +52,78 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
 <div class="side-note"><strong>Todo conhecimento é uma viagem.</strong>Um passo de cada vez. Cada descoberta abre novos caminhos.</div></aside>
 <main>
 <section class="view active" id="inicio">
-<div class="hero"><div class="eyebrow">Seu mapa de descobertas</div><h2>Olá! Que caminho você vai explorar hoje?</h2><p>Novas ideias, habilidades e possibilidades estão a uma estação de distância. Escolha um destino e comece sua jornada.</p><div class="hero-actions"><button class="primary" onclick="mostrarTela('explorar')">Encontrar meu próximo destino →</button><button class="secondary" onclick="mostrarTela('progresso')">Ver minha jornada</button></div></div>
+<div class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow">Uma aventura pelo conhecimento</div>
+    <h2>Embarque com Tom e Tico rumo a novas descobertas!</h2>
+    <p class="hero-story">Toda grande jornada começa com curiosidade. Escolha uma linha, explore cada estação e descubra até onde o conhecimento pode levar você.</p>
+    <div class="hero-actions"><button class="primary" onclick="mostrarTela('explorar')">Escolher meu destino →</button><button class="secondary" onclick="mostrarTela('progresso')">Ver minha jornada</button></div>
+  </div>
+  <div class="hero-scene" role="img" aria-label="Tom, um jovem explorador negro, e Tico, seu companheiro azul que mistura cachorro e dragão, em uma estação ferroviária">
+    <svg viewBox="0 0 440 330" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="trainGlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1bd58"/><stop offset="1" stop-color="#d88932"/></linearGradient>
+        <linearGradient id="ticoBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#63a8f3"/><stop offset="1" stop-color="#24539b"/></linearGradient>
+        <linearGradient id="tomJacket" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4d83d0"/><stop offset="1" stop-color="#203f79"/></linearGradient>
+      </defs>
+      <circle cx="225" cy="154" r="132" fill="#ffffff" opacity=".055"/>
+      <path d="M18 242h400" stroke="#f1bd58" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+      <path d="M26 255h388M48 266h350" stroke="#ffffff" stroke-width="2" opacity=".2"/>
+      <g transform="translate(18 65)">
+        <path d="M0 95V36Q0 0 38 0h112q38 0 38 38v57" fill="#294c79" stroke="#8ba8d2" stroke-width="5"/>
+        <path d="M16 91V39q0-23 23-23h110q23 0 23 23v52" fill="#172b4d"/>
+        <path d="M24 91V43q0-15 15-15h48v63z" fill="#f1bd58" opacity=".85"/>
+        <path d="M98 28h49q15 0 15 15v48H98z" fill="#7fb6e8"/>
+        <path d="M0 96h188" stroke="#f1bd58" stroke-width="7"/>
+        <circle cx="45" cy="108" r="13" fill="#0c1e38" stroke="#9fb2ce" stroke-width="4"/><circle cx="145" cy="108" r="13" fill="#0c1e38" stroke="#9fb2ce" stroke-width="4"/>
+      </g>
+      <g transform="translate(105 18)">
+        <path d="M56 108Q38 80 49 50Q61 18 99 18Q139 18 151 54Q159 83 137 111L145 143H50z" fill="#7a432e"/>
+        <path d="M51 65Q40 28 79 12Q115 -4 145 27Q160 43 151 68Q138 47 124 43Q95 65 59 55z" fill="#211b22"/>
+        <g fill="#211b22"><circle cx="57" cy="31" r="13"/><circle cx="76" cy="15" r="13"/><circle cx="98" cy="12" r="13"/><circle cx="120" cy="17" r="13"/><circle cx="142" cy="35" r="13"/></g>
+        <ellipse cx="97" cy="79" rx="43" ry="48" fill="#8b5138"/>
+        <ellipse cx="81" cy="79" rx="5" ry="7" fill="#211b22"/><ellipse cx="115" cy="79" rx="5" ry="7" fill="#211b22"/>
+        <circle cx="82" cy="77" r="2" fill="#fff"/><circle cx="116" cy="77" r="2" fill="#fff"/>
+        <path d="M87 99Q99 111 113 98" fill="none" stroke="#542b25" stroke-width="4" stroke-linecap="round"/>
+        <path d="M51 131Q95 111 143 133L166 245H29z" fill="url(#tomJacket)" stroke="#9bb9e7" stroke-width="3"/>
+        <path d="M81 128l17 23 17-23" fill="#f7f5ef"/>
+        <path d="M31 157l-23 62 23 10 31-61M145 154l27 60-20 12-32-57" fill="#8b5138"/>
+        <path d="M44 151l-21 18 22 18 18-20" fill="#d49b45"/>
+        <circle cx="98" cy="171" r="14" fill="#f1bd58"/><path d="M98 158l4 10 10 3-10 4-4 10-4-10-10-4 10-3z" fill="#172b4d"/>
+        <path d="M41 244h112" stroke="#172b4d" stroke-width="9" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(263 164)">
+        <path d="M37 52Q-2 24 10 0Q37 9 47 30Q57 5 83 0Q92 28 68 50" fill="#2c68b4" stroke="#8bc5ff" stroke-width="4"/>
+        <path d="M18 45Q4 22 18 11Q34 24 34 46M67 44Q71 21 87 13Q98 35 78 50" fill="#f1bd58"/>
+        <ellipse cx="51" cy="86" rx="52" ry="48" fill="url(#ticoBlue)"/>
+        <ellipse cx="51" cy="104" rx="30" ry="27" fill="#fff8e9"/>
+        <ellipse cx="31" cy="76" rx="8" ry="11" fill="#fff"/><ellipse cx="69" cy="76" rx="8" ry="11" fill="#fff"/>
+        <circle cx="33" cy="78" r="4" fill="#172b4d"/><circle cx="67" cy="78" r="4" fill="#172b4d"/>
+        <ellipse cx="51" cy="94" rx="8" ry="6" fill="#172b4d"/>
+        <path d="M40 108Q51 119 63 107" fill="none" stroke="#8a4b55" stroke-width="4" stroke-linecap="round"/>
+        <path d="M12 118Q-5 146 8 159M88 117q18 22 5 42" fill="none" stroke="#f1bd58" stroke-width="9" stroke-linecap="round"/>
+        <path d="M23 126l-10 24 19-6M77 126l10 24-19-6" fill="#f1bd58"/>
+        <path d="M25 129v25M76 129v25" stroke="#fff8e9" stroke-width="8" stroke-linecap="round"/>
+        <path d="M84 118q38 2 37-27" fill="none" stroke="#4d8de0" stroke-width="9" stroke-linecap="round"/>
+      </g>
+      <g fill="#f1bd58"><path d="M355 45l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/><circle cx="224" cy="39" r="4"/><circle cx="387" cy="143" r="5"/></g>
+    </svg>
+  </div>
+</div>
 <div class="grid">
 <div class="card stat-card"><div class="stat-icon">◎</div><div><div class="muted">Destinos disponíveis</div><div class="stat" id="totalTreinamentosInicio">0</div></div></div>
 <div class="card stat-card"><div class="stat-icon">✦</div><div><div class="muted">Estações conquistadas</div><div class="stat" id="totalAulasInicio">0</div></div></div>
 <div class="card stat-card"><div class="stat-icon">↗</div><div><div class="muted">Sua evolução</div><div class="stat" id="percentualInicio">0%</div></div></div></div>
-<div class="section-heading"><h3>Como funciona sua jornada</h3><span>Três momentos. Infinitas descobertas.</span></div><div class="grid">
-<div class="card"><span class="tag">01 · ESCOLHER</span><h3 style="margin-top:12px">Encontre seu destino</h3><p class="muted">Explore os treinamentos e escolha o caminho que combina com seu momento.</p></div>
-<div class="card"><span class="tag" style="background:#e7f3ec;color:#27845c">02 · EXPLORAR</span><h3 style="margin-top:12px">Aprenda em cada parada</h3><p class="muted">Passe por módulos, descubra conteúdos e experimente novas ideias.</p></div>
-<div class="card"><span class="tag" style="background:#fbf1dc;color:#94671c">03 · CONQUISTAR</span><h3 style="margin-top:12px">Veja sua evolução</h3><p class="muted">Marque suas aulas concluídas e acompanhe o caminho que já percorreu.</p></div></div>
+<div class="section-heading"><h3>A jornada de Tom e Tico</h3><span>Da primeira estação ao Saber Pleno</span></div><div class="grid">
+<div class="card journey-step"><span class="tag">01 · EMBARCAR</span><h3 style="margin-top:12px">Escolha uma linha</h3><p class="muted">Tom consulta o mapa, Tico fareja novas descobertas e você escolhe qual conhecimento explorar primeiro.</p></div>
+<div class="card journey-step"><span class="tag" style="background:#e7f3ec;color:#27845c">02 · DESCOBRIR</span><h3 style="margin-top:12px">Desça em cada estação</h3><p class="muted">Cada módulo é uma parada. Cada aula revela uma ideia, uma habilidade ou uma nova possibilidade.</p></div>
+<div class="card journey-step"><span class="tag" style="background:#fbf1dc;color:#94671c">03 · EVOLUIR</span><h3 style="margin-top:12px">Aproxime-se do Saber Pleno</h3><p class="muted">As estações conquistadas mostram o quanto você avançou. Não existe corrida: sua jornada acontece no seu ritmo.</p></div></div>
+<div class="companion-tip"><div class="companion-avatar">🐉</div><div><strong>Tico está com você!</strong><p>Errou? Tudo bem. Aprender também é tentar de novo. Cada parada é uma oportunidade de crescer.</p></div></div>
+<div class="journey-destination"><span class="destination-star">✦</span><div><strong>Destino final: Saber Pleno</strong><small>O conhecimento não é um ponto de chegada, mas um mundo inteiro para explorar.</small></div></div>
 <div class="section-heading"><h3>Pronto para embarcar?</h3><span>Seu próximo passo começa aqui</span></div><div class="card linha"><div><h3>Descubra novos conhecimentos</h3><p class="muted">Seu mapa está esperando para ser explorado.</p></div><button class="primary" onclick="mostrarTela('explorar')">Explorar treinamentos →</button></div>
 </section>
 <section class="view" id="explorar"><div class="eyebrow">Estação de partida</div><h2>Escolha seu próximo destino</h2><p class="subtitulo">Cada treinamento é uma nova linha de descobertas. Embarque quando quiser e avance no seu ritmo.</p><div id="catalogo"></div><div id="areaTreinamento"></div><div id="areaAula"></div></section>
-<section class="view" id="progresso"><div class="eyebrow">Seu caminho até aqui</div><h2>Minha jornada</h2><p class="subtitulo">Cada estação conquistada representa algo novo que você aprendeu. Continue avançando!</p><div id="painelProgresso"></div></section>
+<section class="view" id="progresso"><div class="eyebrow">Seu caminho até aqui</div><h2>Minha jornada</h2><p class="subtitulo">Cada estação conquistada representa algo novo que você aprendeu. Continue avançando!</p><div id="painelProgresso"></div><div class="companion-tip"><div class="companion-avatar">🐉</div><div><strong>Uma mensagem do Tico</strong><p>Olhe para trás e veja quantas estações você já conquistou. Seu próximo destino está esperando por você!</p></div></div></section>
 <section class="view" id="administracao"><div class="eyebrow">Painel de controle</div><h2>Estação de gestão</h2><p class="subtitulo">Organize destinos, prepare conteúdos e acompanhe quem embarca nessa jornada.</p>
 <div class="admin-tabs"><button class="primary" onclick="mostrarAdminAba('treinamentos')">Treinamentos</button><button class="secondary" onclick="mostrarAdminAba('conteudos')">Aulas e módulos</button><button id="btnAdminUsuarios" class="secondary" onclick="mostrarAdminAba('usuarios')">Participantes</button><button class="secondary" onclick="mostrarAdminAba('importacao')">Importar conteúdo</button></div><hr class="separador">
 <div id="adminTreinamentos"><div class="card"><h3 id="tituloFormTreinamento">Criar novo destino</h3><input type="hidden" id="treinamentoEditId"><label for="tituloTreinamento">Nome do treinamento</label><input id="tituloTreinamento" maxlength="150" placeholder="Ex.: Integração Institucional"><label for="descricaoTreinamento">Descrição</label><textarea id="descricaoTreinamento" maxlength="2000" placeholder="Conte o que será descoberto nesta jornada"></textarea><label for="categoriaTreinamento">Categoria</label><input id="categoriaTreinamento" placeholder="Ex.: Integração, Segurança, Liderança"><div class="actions"><button class="primary" onclick="salvarTreinamento()">Salvar destino</button><button class="secondary" onclick="limparFormTreinamento()">Cancelar</button></div><div class="mensagem" id="msgTreinamento"></div></div><div class="section-heading"><h3>Destinos cadastrados</h3></div><div id="listaAdminTreinamentos"></div></div>
@@ -237,6 +313,7 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
       <div class="card conteudo">
         <button class="secondary" onclick="fecharAula()">← Voltar ao mapa de estações</button>
         <div class="eyebrow" style="margin-top:18px">Você chegou a uma nova estação</div><h2>${escapar(aula.titulo)}</h2><p class="muted">${escapar(aula.modulo || '')} · Explore o conteúdo e marque esta parada como concluída quando terminar.</p>
+      <div class="companion-tip"><div class="companion-avatar">🐉</div><div><strong>Tico diz: vamos nessa!</strong><p>Leia com calma, explore as ideias e siga no seu ritmo. Estou aqui com você nesta parada.</p></div></div>
       `;
 
     if (typeof c === 'string') {
