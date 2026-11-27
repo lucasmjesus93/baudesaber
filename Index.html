@@ -1665,15 +1665,17 @@ input,textarea,select{min-width:0;max-width:100%}
     jsonValidado = null;
     conteudoEmEdicao = null;
     textoJSON = '';
-    document.getElementById('btnImportar').disabled = true;
-    document.getElementById('previaJSON').innerHTML = '';
+    document.getElementById('btnImportarConteudoFinal').disabled = true;
+    document.getElementById('corpoEditorConteudo').innerHTML = '';
+    document.getElementById('telaEdicaoConteudo').classList.add('hidden');
+    document.getElementById('etapaImportacaoEntrada').classList.remove('hidden');
   }
 
   function confirmarImportacao() {
     const treinamento = document.getElementById('treinamentoImportacao').value;
 
     if (!treinamento || !jsonValidado || !textoJSON) {
-      mostrarMensagem('msgImportacao', 'Valide o arquivo antes de importar.', 'erro');
+      mostrarStatusImportacao('Valide o conteúdo antes de importar.', 'erro');
       return;
     }
 
