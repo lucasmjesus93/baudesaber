@@ -148,6 +148,102 @@ html{scroll-behavior:smooth}
 @media(max-width:650px){.catalog-tools{align-items:stretch;flex-direction:column}.catalog-tools input,.catalog-tools select{width:100%;max-width:none}.catalog-featured{grid-template-columns:1fr;padding:22px}.catalog-featured .primary{width:100%}.catalog-group-heading{align-items:flex-start;flex-direction:column;gap:4px}.catalog-grid{grid-template-columns:1fr}.destination-card{min-height:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.catalog-reveal{opacity:1;transform:none;transition:none}.destination-card,.catalog-chip{transition:none}.destination-card:hover,.catalog-chip:hover{transform:none}}
 
+
+
+/* SISTEMA TIPOGRÁFICO E RESPONSIVIDADE — DESKTOP, TABLET E CELULAR */
+:root{
+  --font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --text-body:clamp(16px,1rem + .08vw,17px);
+  --text-reading:clamp(16px,1rem + .15vw,18px);
+  --space-page:clamp(16px,3.2vw,42px);
+}
+html{font-size:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:var(--font-ui);font-size:var(--text-body);line-height:1.55;font-weight:400;letter-spacing:-.01em}
+button,input,select,textarea{font-family:var(--font-ui)}
+button{font-size:14px;font-weight:650;min-height:44px;touch-action:manipulation}
+input,select,textarea{font-size:16px;line-height:1.45}
+h1,h2,h3,h4{font-family:var(--font-ui);font-weight:700;letter-spacing:-.035em;line-height:1.18;text-wrap:balance}
+p,li{line-height:1.65}
+small,.muted,.eyebrow,.tag{letter-spacing:normal}
+header .brand h1{font-size:clamp(19px,1.45rem,23px);font-weight:750;letter-spacing:-.04em}
+header .brand p{font-size:11px;line-height:1.4;letter-spacing:1.25px}
+.nav-btn{font-size:14px;font-weight:600;min-height:46px}
+.nav-caption{font-size:11px}
+main{min-width:0;padding:clamp(20px,3vw,38px) var(--space-page)}
+.view{min-width:0}
+.view h2{font-size:clamp(27px,3vw,38px);line-height:1.12;letter-spacing:-.045em}
+.section-heading h3,.catalog-group-heading h3{font-size:clamp(18px,1.5vw,21px);font-weight:700}
+.card,.route-card{min-width:0}
+.card p,.route-card p{font-size:14px;line-height:1.65}
+.destination-info h3{font-size:clamp(17px,1.35vw,19px);line-height:1.3}
+.destination-info p{font-size:14px;line-height:1.65}
+.catalog-chip{min-height:42px;font-size:13px}
+.catalog-tools input,.catalog-tools select{min-height:50px;font-size:16px}
+.lesson-reader{max-width:900px;margin-inline:auto}
+.lesson-heading h1,.lesson-heading h2{font-size:clamp(27px,4vw,42px);line-height:1.12;letter-spacing:-.045em}
+.lesson-body{max-width:740px}
+.lesson-body p,.lesson-body li{font-size:var(--text-reading);line-height:1.8;letter-spacing:0}
+.lesson-body h2,.lesson-body h3{line-height:1.25;margin-top:1.65em}
+.lesson-objectives,.lesson-intro,.lesson-examples,.lesson-activity,.lesson-summary{font-size:15px;line-height:1.7}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #4779bd;outline-offset:3px}
+@media(min-width:801px) and (max-width:1100px){
+  .layout{grid-template-columns:205px minmax(0,1fr)}
+  aside{padding-inline:11px}
+  main{padding-inline:clamp(20px,2.5vw,30px)}
+  .catalog-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+}
+@media(max-width:800px){
+  :root{--space-page:clamp(15px,3.5vw,25px)}
+  header{padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));min-height:64px}
+  .layout{display:block}
+  aside{position:sticky;top:0;z-index:20;display:flex;flex-direction:row;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:7px max(10px,env(safe-area-inset-right)) 7px max(10px,env(safe-area-inset-left))}
+  aside::-webkit-scrollbar{display:none}
+  .nav-btn{min-height:46px;padding:8px 13px;font-size:13px}
+  main{padding:22px var(--space-page) calc(28px + env(safe-area-inset-bottom))}
+  .catalog-tools{gap:10px}
+  .catalog-tools select{min-width:0;flex:0 0 auto}
+  .catalog-chip{min-height:44px}
+  .lesson-body p,.lesson-body li{font-size:17px;line-height:1.8}
+}
+@media(max-width:600px){
+  header{gap:9px}
+  .brand{gap:9px}
+  .brand-mark{width:36px;height:36px;flex:0 0 36px}
+  .brand h1{font-size:18px}
+  .brand p{font-size:9px;letter-spacing:1px}
+  .usuario-topo{max-width:38vw;font-size:11px}
+  main{padding-top:18px}
+  .view h2{font-size:clamp(26px,8vw,32px)}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .card{padding:15px}
+  .catalog-discovery{margin-top:17px;padding:16px 0}
+  .catalog-tools{display:flex;flex-direction:column;align-items:stretch}
+  .catalog-tools input,.catalog-tools select{width:100%;max-width:none;min-height:50px}
+  .catalog-featured{grid-template-columns:1fr;gap:14px;padding:21px}
+  .catalog-featured .primary{width:100%}
+  .catalog-grid{grid-template-columns:1fr;gap:12px}
+  .destination-card{min-height:0;padding:18px}
+  .destination-card-footer{align-items:stretch}
+  .destination-card-footer button{min-height:46px}
+  .lesson-reader{padding:clamp(14px,4vw,20px)}
+  .lesson-heading h1,.lesson-heading h2{font-size:clamp(26px,7.5vw,34px)}
+  .lesson-body{margin:18px auto}
+  .lesson-body p,.lesson-body li{font-size:17px;line-height:1.8}
+  .lesson-objectives,.lesson-intro,.lesson-examples,.lesson-activity,.lesson-summary{padding:16px;font-size:15px}
+  .lesson-finish{padding:17px}
+  .lesson-finish button{width:100%;min-height:48px}
+}
+@media(max-width:380px){
+  .usuario-topo{display:none}
+  .grid{grid-template-columns:1fr}
+  .catalog-filter-heading{align-items:flex-start;flex-direction:column}
+  .destination-card-footer{flex-direction:column}
+  .destination-card-footer button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 
