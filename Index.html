@@ -91,6 +91,26 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
 .progress-route-module .station-copy strong{font-size:11px}
 @media(max-width:600px){.progress-route-map{grid-template-columns:1fr}.progress-route-percent{font-size:19px}}
 
+/* REVISÃO DO CONTEÚDO ANTES DA IMPORTAÇÃO */
+.json-editor{margin-top:18px}
+.json-editor-intro{padding:15px 17px;border-radius:14px;background:#eef3fb;border:1px solid #dce6f4;color:#40516a;font-size:13px;line-height:1.6}
+.json-module-editor{border:1px solid var(--line);border-radius:16px;background:#fffefa;margin:14px 0;overflow:hidden}
+.json-module-heading{padding:16px 18px;background:#f4f6fa;border-bottom:1px solid var(--line)}
+.json-module-heading .muted{display:block;margin-bottom:8px}
+.json-lesson-editor{padding:17px 18px;border-bottom:1px solid var(--line)}
+.json-lesson-editor:last-child{border-bottom:0}
+.json-lesson-editor h4{margin:0 0 14px;font-size:15px}
+.json-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.json-editor-field{min-width:0}
+.json-editor-field.full{grid-column:1/-1}
+.json-editor-field label{margin-top:8px}
+.json-editor-field textarea{min-height:76px;font-size:13px;line-height:1.55}
+.json-editor-field textarea.long{min-height:115px}
+.json-editor-field input,.json-editor-field select{font-size:13px}
+.json-editor-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}
+.json-editor-actions p{margin:0;color:var(--muted);font-size:12px}
+@media(max-width:600px){.json-editor-grid{grid-template-columns:1fr}.json-editor-field.full{grid-column:auto}.json-lesson-editor{padding:14px}.json-module-heading{padding:14px}}
+
 /* IMPORTAÇÃO JSON — ARQUIVO OU COLAGEM DIRETA */
 .json-input-options{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:20px;align-items:stretch;margin:18px 0}
 .json-input-options>div{min-width:0}
@@ -361,6 +381,7 @@ img,svg,video,iframe{max-width:100%}
   let aulaAtual = null;
   let jsonValidado = null;
   let textoJSON = '';
+  let conteudoEmEdicao = null;
   let treinamentosCatalogo = [];
   let progressoCatalogo = [];
   let categoriaCatalogoAtiva = 'Todas';
@@ -1344,39 +1365,122 @@ img,svg,video,iframe{max-width:100%}
 
     textoJSON = texto;
     jsonValidado = null;
+    conteudoEmEdicao = null;
     document.getElementById('btnImportar').disabled = true;
     document.getElementById('previaJSON').innerHTML = '';
     mostrarMensagem('msgImportacao', 'Validando conteúdo...', 'ok');
 
     servidor('validarConteudoJSON', [textoJSON], function(r) {
       jsonValidado = r;
+      try {
+        conteudoEmEdicao = JSON.parse(textoJSON);
+      } catch (e) {
+        jsonValidado = null;
+        document.getElementById('btnImportar').disabled = true;
+        mostrarMensagem('msgImportacao', 'Não foi possível preparar a revisão deste JSON.', 'erro');
+        return;
+      }
+      renderizarRevisaoJSON(r);
       document.getElementById('btnImportar').disabled = false;
-
-      let html = `
-        <div class="card">
-          <h3>Prévia do conteúdo</h3>
-          <p>${r.totalModulos} módulo(s) · ${r.totalAulas} aula(s)</p>
-      `;
-
-      r.modulos.forEach(m => {
-        html += `<h4>${escapar(m.titulo)}</h4><ul>` +
-          m.aulas.map(a => `<li>${escapar(a)}</li>`).join('') +
-          '</ul>';
-      });
-
-      html += '</div>';
-      document.getElementById('previaJSON').innerHTML = html;
       mostrarMensagem('msgImportacao',
-        (origem === 'arquivo' ? 'Arquivo' : 'Código colado') +
-        ' validado. Confira a prévia antes de importar.', 'ok');
+        (origem === 'arquivo' ? 'Arquivo' : origem === 'colado' ? 'Código colado' : 'Conteúdo') +
+        ' validado. Você pode revisar os módulos e as aulas antes de importar.', 'ok');
       document.getElementById('previaJSON').scrollIntoView({behavior:'smooth', block:'nearest'});
     }, function(err) {
       jsonValidado = null;
+      conteudoEmEdicao = null;
       textoJSON = '';
       document.getElementById('btnImportar').disabled = true;
       document.getElementById('previaJSON').innerHTML = '';
       mostrarMensagem('msgImportacao', err.message || 'Não foi possível validar o JSON.', 'erro');
     });
+  }
+
+  function campoEditorJSON(rotulo, caminho, valor, opcoes) {
+    opcoes = opcoes || {};
+    const classe = opcoes.full ? 'json-editor-field full' : 'json-editor-field';
+    const texto = String(valor == null ? '' : valor);
+    const controle = opcoes.select
+      ? '<select data-json-path="' + caminho + '">' +
+          opcoes.select.map((item, i) => '<option value="' + i + '" ' + (Number(valor) === i ? 'selected' : '') + '>' +
+            String.fromCharCode(65 + i) + (Number(valor) === i ? ' — correta' : '') + '</option>').join('') +
+        '</select>'
+      : '<textarea class="' + (opcoes.long ? 'long' : '') + '" data-json-path="' + caminho + '" ' +
+          (opcoes.lines ? 'data-array="true"' : '') + '>' +
+          escapar(opcoes.lines ? (Array.isArray(valor) ? valor.join('\n') : '') : texto) +
+        '</textarea>';
+    return '<div class="' + classe + '"><label>' + escapar(rotulo) + '</label>' + controle + '</div>';
+  }
+
+  function renderizarRevisaoJSON(resumo) {
+    if (!conteudoEmEdicao) return;
+    let html = '<div class="card json-editor"><h3>Prévia e revisão do conteúdo</h3>' +
+      '<p class="muted">' + resumo.totalModulos + ' módulo(s) · ' + resumo.totalAulas +
+      ' aula(s). Revise os textos abaixo e faça ajustes antes de importar.</p>' +
+      '<div class="json-editor-intro"><strong>Você pode editar:</strong> nomes dos módulos e aulas, objetivos, explicações, exemplos, atividades, resumos e questões. As alterações só entram na plataforma depois de clicar em “Aplicar ajustes e validar”.</div>';
+
+    conteudoEmEdicao.modules.forEach((modulo, mi) => {
+      html += '<section class="json-module-editor"><div class="json-module-heading">' +
+        '<span class="muted">MÓDULO ' + (mi + 1) + '</span>' +
+        campoEditorJSON('Nome do módulo','modules.' + mi + '.title',modulo.title,{full:true}) +
+        '</div>';
+      modulo.lessons.forEach((aula, ai) => {
+        const base = 'modules.' + mi + '.lessons.' + ai;
+        html += '<div class="json-lesson-editor"><h4>Estação ' + (ai + 1) + ' — ' + escapar(aula.title) + '</h4>' +
+          '<div class="json-editor-grid">' +
+          campoEditorJSON('Título da aula',base + '.title',aula.title,{full:true}) +
+          campoEditorJSON('Objetivos (um por linha)',base + '.objectives',aula.objectives,{full:true,lines:true}) +
+          campoEditorJSON('Introdução',base + '.introduction',aula.introduction,{full:true,long:true});
+        (aula.sections || []).forEach((secao, si) => {
+          html += campoEditorJSON('Seção ' + (si + 1) + ' — título',base + '.sections.' + si + '.heading',secao.heading,{full:true}) +
+            campoEditorJSON('Seção ' + (si + 1) + ' — explicação',base + '.sections.' + si + '.body',secao.body,{full:true,long:true});
+        });
+        if (Array.isArray(aula.examples)) {
+          html += campoEditorJSON('Exemplos (um por linha)',base + '.examples',aula.examples,{full:true,lines:true,long:true});
+        }
+        const atividade = typeof aula.activity === 'string' ? aula.activity : (aula.activity && aula.activity.description) || '';
+        const caminhoAtividade = typeof aula.activity === 'string' ? base + '.activity' : base + '.activity.description';
+        html += campoEditorJSON('Atividade prática',caminhoAtividade,atividade,{full:true,long:true}) +
+          campoEditorJSON('Resumo da aula',base + '.summary',aula.summary,{full:true,long:true});
+        (aula.assessment && aula.assessment.questions || []).forEach((questao, qi) => {
+          const qbase = base + '.assessment.questions.' + qi;
+          html += '<div class="json-editor-field full"><label>Questão ' + (qi + 1) + '</label></div>' +
+            campoEditorJSON('Enunciado',qbase + '.question',questao.question,{full:true,long:true}) +
+            campoEditorJSON('Alternativas (uma por linha)',qbase + '.options',questao.options,{full:true,lines:true}) +
+            campoEditorJSON('Alternativa correta',qbase + '.correctAnswer',questao.correctAnswer,{select:questao.options || []}) +
+            campoEditorJSON('Explicação da resposta',qbase + '.explanation',questao.explanation,{full:true});
+        });
+        html += '</div></div>';
+      });
+      html += '</section>';
+    });
+
+    html += '<div class="json-editor-actions"><p>Após aplicar, a plataforma validará novamente o conteúdo.</p>' +
+      '<button type="button" class="primary" onclick="aplicarRevisaoJSON()">Aplicar ajustes e validar</button></div></div>';
+    document.getElementById('previaJSON').innerHTML = html;
+  }
+
+  function definirValorCaminhoJSON(objeto, caminho, valor) {
+    const partes = caminho.split('.');
+    let atual = objeto;
+    for (let i = 0; i < partes.length - 1; i++) atual = atual[partes[i]];
+    const chave = partes[partes.length - 1];
+    if (atual && Array.isArray(atual[chave])) {
+      atual[chave] = String(valor).split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    } else if (chave === 'correctAnswer') {
+      atual[chave] = Number(valor);
+    } else {
+      atual[chave] = valor;
+    }
+  }
+
+  function aplicarRevisaoJSON() {
+    if (!conteudoEmEdicao) return;
+    document.querySelectorAll('#previaJSON [data-json-path]').forEach(campo => {
+      definirValorCaminhoJSON(conteudoEmEdicao,campo.dataset.jsonPath,campo.value);
+    });
+    const texto = JSON.stringify(conteudoEmEdicao);
+    prepararValidacaoJSON(texto,'editado');
   }
 
   function validarArquivo() {
@@ -1407,6 +1511,7 @@ img,svg,video,iframe{max-width:100%}
 
   function invalidarValidacaoJSON() {
     jsonValidado = null;
+    conteudoEmEdicao = null;
     textoJSON = '';
     document.getElementById('btnImportar').disabled = true;
     document.getElementById('previaJSON').innerHTML = '';
@@ -1432,6 +1537,7 @@ img,svg,video,iframe{max-width:100%}
       document.getElementById('previaJSON').innerHTML = '';
       document.getElementById('btnImportar').disabled = true;
       jsonValidado = null;
+      conteudoEmEdicao = null;
       textoJSON = '';
       carregarAdminTreinamentos();
     });
