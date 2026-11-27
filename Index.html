@@ -1502,8 +1502,8 @@ input,textarea,select{min-width:0;max-width:100%}
         conteudoEmEdicao = JSON.parse(textoJSON);
       } catch (e) {
         jsonValidado = null;
-        document.getElementById('btnImportar').disabled = true;
-        mostrarMensagem('msgImportacao', 'Não foi possível preparar a revisão deste JSON.', 'erro');
+        document.getElementById('btnImportarConteudoFinal').disabled = true;
+        mostrarStatusImportacao('Não foi possível preparar a revisão deste JSON.', 'erro');
         return;
       }
       renderizarRevisaoJSON(r);
@@ -1684,6 +1684,8 @@ input,textarea,select{min-width:0;max-width:100%}
       ' aula(s)? As aulas serão acrescentadas ao treinamento.'
     )) return;
 
+    document.getElementById('btnImportarConteudoFinal').disabled = true;
+    mostrarStatusImportacao('Importando conteúdo...', 'ok');
     servidor('importarConteudoJSON', [treinamento, textoJSON], function(r) {
       mostrarStatusImportacao(r.mensagem, 'ok');
       document.getElementById('arquivoJSON').value = '';
@@ -1699,6 +1701,9 @@ input,textarea,select{min-width:0;max-width:100%}
       conteudoEmEdicao = null;
       textoJSON = '';
       carregarAdminTreinamentos();
+    }, function(erro) {
+      document.getElementById('btnImportarConteudoFinal').disabled = false;
+      mostrarStatusImportacao(erro.message || 'Não foi possível importar o conteúdo. Tente novamente.', 'erro');
     });
   }
 
@@ -1732,6 +1737,8 @@ input,textarea,select{min-width:0;max-width:100%}
     const arquivoJSON = document.getElementById('arquivoJSON');
     if (codigoJSON) codigoJSON.addEventListener('input', invalidarValidacaoJSON);
     if (arquivoJSON) arquivoJSON.addEventListener('change', invalidarValidacaoJSON);
+    const treinamentoImportacao = document.getElementById('treinamentoImportacao');
+    if (treinamentoImportacao) treinamentoImportacao.addEventListener('change', invalidarValidacaoJSON);
     const corpoEditor = document.getElementById('corpoEditorConteudo');
     if (corpoEditor) {
       const invalidarEdicao = function() {
