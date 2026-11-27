@@ -701,7 +701,7 @@ body:not(.auth-required) #loginScreen{display:none!important}
     const codigo = document.getElementById('loginCodigo').value.trim();
     const botao = document.getElementById('btnConfirmarCodigo');
     const mensagem = document.getElementById('loginMensagem');
-    if (!/^\\d{6}$/.test(codigo)) { mensagem.textContent = 'Digite o código de seis números.'; return; }
+    if (!/^\d{6}$/.test(codigo)) { mensagem.textContent = 'Digite o código de seis números.'; return; }
     botao.disabled = true;
     mensagem.textContent = 'Validando código...';
     google.script.run.withSuccessHandler(function(r) {
