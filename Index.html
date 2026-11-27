@@ -7,6 +7,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <style>
+/* Evita mostrar a Home e as telas intermediárias enquanto a rota salva é reconstruída. */
+body.restaurando-rota .layout{visibility:hidden}
+body.restaurando-rota:after{content:"Retomando sua jornada...";position:fixed;inset:0;display:grid;place-items:center;background:var(--cream);color:var(--navy);font-size:15px;font-weight:750;z-index:9999}
 :root{--navy:#172b4d;--blue:#3766b1;--gold:#f1bd58;--green:#31966d;--cream:#f7f5ef;--paper:#fffefa;--ink:#24334a;--muted:#718096;--line:#e5e8ed;--red:#b84b4b}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button{border:0;border-radius:12px;padding:11px 16px;cursor:pointer;font:inherit;font-size:13px;font-weight:750;transition:.18s}button:hover{transform:translateY(-1px);box-shadow:0 5px 14px #172b4d18}button:disabled{opacity:.5;cursor:not-allowed}
 header{background:var(--navy);color:#fff;padding:17px clamp(18px,4vw,54px);display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{display:flex;align-items:center;gap:13px}.brand-mark{width:42px;height:42px;border:3px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:18px;font-weight:900}.brand h1{margin:0;font-size:21px}.brand p{margin:3px 0 0;color:#d3dceb;font-size:11px;letter-spacing:1.4px;text-transform:uppercase}.usuario-topo{font-size:12px;color:#e1e8f3;background:#ffffff12;border:1px solid #ffffff20;border-radius:30px;padding:9px 14px}
@@ -103,7 +106,7 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
 </style>
 </head>
 
-<body>
+<body class="restaurando-rota">
 <header><div class="brand"><div class="brand-mark">✦</div><div><h1>Baú de Saber</h1><p>Explore · Aprenda · Evolua</p></div></div><div class="usuario-topo" id="usuarioTopo">Preparando sua jornada...</div></header>
 <div class="layout"><aside><div class="nav-caption">Sua jornada</div>
 <button class="nav-btn active" onclick="mostrarTela('inicio',this)"><span class="nav-icon">⌂</span><span>Início</span></button>
@@ -237,6 +240,10 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
     if (id === 'administracao') carregarAdministracao();
   }
 
+  function finalizarRestauracaoVisual() {
+    document.body.classList.remove('restaurando-rota');
+  }
+
   function restaurarRotaAtual() {
     const parametros = new URLSearchParams(location.hash.replace(/^#/, ''));
     let rotaSalva = {};
@@ -250,6 +257,7 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
       abrirTreinamento(training, lesson, true);
     } else {
       restaurandoRota = false;
+      finalizarRestauracaoVisual();
     }
   }
 
@@ -406,9 +414,13 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
       });
       document.getElementById('areaTreinamento').innerHTML = html;
       if (aulaParaAbrir) abrirAula(aulaParaAbrir, silencioso);
-      else restaurandoRota = false;
+      else {
+        restaurandoRota = false;
+        finalizarRestauracaoVisual();
+      }
     }, function() {
       restaurandoRota = false;
+      finalizarRestauracaoVisual();
       document.getElementById('areaTreinamento').innerHTML = '<div class="card empty-state">Não foi possível carregar este destino. Volte ao catálogo e tente novamente.</div><button class="secondary" onclick="voltarCatalogo()">← Voltar aos destinos</button>';
     });
   }
@@ -436,8 +448,10 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
       document.getElementById('areaAula').style.display = 'block';
       renderizarAula(aula);
       restaurandoRota = false;
+      finalizarRestauracaoVisual();
     }, function() {
       restaurandoRota = false;
+      finalizarRestauracaoVisual();
       document.getElementById('areaAula').innerHTML = '<div class="card empty-state">Não foi possível abrir esta estação. Volte ao mapa e tente novamente.</div><button class="secondary" onclick="fecharAula()">← Voltar ao mapa</button>';
       document.getElementById('areaTreinamento').style.display = 'none';
       document.getElementById('areaAula').style.display = 'block';
