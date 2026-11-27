@@ -392,10 +392,43 @@ input,textarea,select{min-width:0;max-width:100%}
 .route-module-label{position:relative;display:flex;flex-direction:column;gap:3px;margin:15px 0 5px -15px;padding:9px 12px 9px 15px;border-left:3px solid var(--gold);background:#f8f5ed;border-radius:0 9px 9px 0}.route-module-label span{font-size:9px;letter-spacing:1.1px;text-transform:uppercase;font-weight:850;color:#92702e}.route-module-label strong{font-size:12px;color:var(--navy)}
 .lesson-line-name{font-size:10px;color:var(--blue);font-weight:800;white-space:normal;text-align:right}.next-station-question{margin-top:18px;padding:clamp(17px,3vw,25px);border:1px solid #d8e2ef;border-radius:17px;background:linear-gradient(135deg,#f7f9fd,#fffaf0)}.next-station-question h3{margin:6px 0;font-size:clamp(19px,3vw,24px);color:var(--navy)}.next-station-question p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}.next-station-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:17px}.next-station-actions button{min-height:46px}.lesson-station-nav-bottom{display:none}
 @media(max-width:600px){.route-module-label{margin-left:-14px}.next-station-actions{display:grid;grid-template-columns:1fr}.next-station-actions button{width:100%}.lesson-line-name{grid-column:1/-1;text-align:center}}
+
+/* Tela de acesso por e-mail */
+.auth-required header,.auth-required .layout{display:none!important}
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(145deg,#f3f7fb,#fff9ed)}
+body:not(.auth-required) #loginScreen{display:none!important}
+.login-card{width:min(100%,440px);background:#fff;border:1px solid #e2e8f0;border-radius:24px;padding:clamp(24px,5vw,38px);box-shadow:0 20px 60px rgba(20,42,72,.10)}
+.login-card .login-kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#64748b;font-weight:800}
+.login-card h2{font-size:clamp(25px,5vw,32px);line-height:1.15;color:var(--navy);margin:10px 0}
+.login-card p{color:#64748b;line-height:1.6}
+.login-card label{display:block;font-weight:700;margin:18px 0 7px;color:var(--navy)}
+.login-card input{width:100%;min-height:48px;border:1px solid #cbd5e1;border-radius:12px;padding:12px 14px;font:inherit;box-sizing:border-box}
+.login-card button{width:100%;min-height:48px;margin-top:14px;border:0;border-radius:12px;background:var(--navy);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.login-card button:disabled{opacity:.55;cursor:wait}
+.login-message{min-height:42px;margin-top:14px;font-size:13px;color:#475569;line-height:1.5}
+.login-brand{font-size:24px;margin-bottom:18px}
+
 </style>
 </head>
 
-<body class="restaurando-rota">
+<body class="restaurando-rota auth-required">
+<section id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-brand">✦ Baú de Saber</div>
+    <div class="login-kicker">Sua próxima descoberta começa aqui</div>
+    <h2>Entre na sua jornada</h2>
+    <p>Informe o e-mail cadastrado na plataforma. Enviaremos um código temporário para confirmar seu acesso.</p>
+    <label for="loginEmail">E-mail</label>
+    <input id="loginEmail" type="email" autocomplete="email" placeholder="voce@exemplo.com">
+    <button id="btnSolicitarCodigo" type="button" onclick="solicitarCodigoLogin()">Enviar código de acesso</button>
+    <div id="etapaCodigoLogin" class="hidden">
+      <label for="loginCodigo">Código de seis números</label>
+      <input id="loginCodigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+      <button id="btnConfirmarCodigo" type="button" onclick="confirmarCodigoLogin()">Confirmar e entrar</button>
+    </div>
+    <div id="loginMensagem" class="login-message" aria-live="polite"></div>
+  </div>
+</section>
 <header><div class="brand"><div class="brand-mark">✦</div><div><h1>Baú de Saber</h1><p>Explore · Aprenda · Evolua</p></div></div><div class="usuario-topo" id="usuarioTopo">Preparando sua jornada...</div></header>
 <div class="layout"><aside><div class="nav-caption">Sua jornada</div>
 <button class="nav-btn active" onclick="mostrarTela('inicio',this)"><span class="nav-icon">⌂</span><span>Início</span></button>
@@ -507,6 +540,7 @@ input,textarea,select{min-width:0;max-width:100%}
 </section></main></div>
 <script>
   let contexto = null;
+  let authToken = '';
   let treinamentoAtual = null;
   let aulaAtual = null;
   let jsonValidado = null;
@@ -528,6 +562,7 @@ input,textarea,select{min-width:0;max-width:100%}
       });
 
     if (!Array.isArray(args)) args = [];
+    if (nome !== 'solicitarCodigoAcesso' && nome !== 'validarCodigoAcesso') args.push(authToken);
     chamada[nome].apply(chamada, args);
   }
 
@@ -639,23 +674,70 @@ input,textarea,select{min-width:0;max-width:100%}
     if (contexto) restaurarRotaAtual();
   });
 
+  function mostrarLogin() {
+    document.body.classList.add('auth-required');
+    document.getElementById('loginScreen').classList.remove('hidden');
+  }
+
+  function solicitarCodigoLogin() {
+    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const botao = document.getElementById('btnSolicitarCodigo');
+    const mensagem = document.getElementById('loginMensagem');
+    if (!email) { mensagem.textContent = 'Informe seu e-mail cadastrado.'; return; }
+    botao.disabled = true;
+    mensagem.textContent = 'Solicitando código...';
+    google.script.run.withSuccessHandler(function(r) {
+      botao.disabled = false;
+      document.getElementById('etapaCodigoLogin').classList.remove('hidden');
+      mensagem.textContent = r.mensagem + ' Confira também a caixa de spam.';
+    }).withFailureHandler(function(e) {
+      botao.disabled = false;
+      mensagem.textContent = e && e.message ? e.message : 'Não foi possível solicitar o código.';
+    }).solicitarCodigoAcesso(email);
+  }
+
+  function confirmarCodigoLogin() {
+    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const codigo = document.getElementById('loginCodigo').value.trim();
+    const botao = document.getElementById('btnConfirmarCodigo');
+    const mensagem = document.getElementById('loginMensagem');
+    if (!/^\\d{6}$/.test(codigo)) { mensagem.textContent = 'Digite o código de seis números.'; return; }
+    botao.disabled = true;
+    mensagem.textContent = 'Validando código...';
+    google.script.run.withSuccessHandler(function(r) {
+      botao.disabled = false;
+      authToken = r.token;
+      try { sessionStorage.setItem('bau_auth_token', authToken); } catch (e) {}
+      document.body.classList.remove('auth-required');
+      document.getElementById('loginScreen').classList.add('hidden');
+      iniciar();
+    }).withFailureHandler(function(e) {
+      botao.disabled = false;
+      mensagem.textContent = e && e.message ? e.message : 'Não foi possível validar o código.';
+    }).validarCodigoAcesso(email, codigo);
+  }
+
   function iniciar() {
+    if (!authToken) { mostrarLogin(); return; }
     servidor('obterContextoInicial', [], function(dados) {
       contexto = dados;
       document.getElementById('usuarioTopo').textContent =
         dados.usuario.nome + ' · ' + dados.usuario.perfil;
-
       if (dados.administrador) {
         document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
       }
-
       if (!['MASTER', 'ADMIN'].includes(dados.usuario.perfil) &&
           dados.usuario.email !== 'lucasmjesus.93@gmail.com') {
         document.getElementById('btnAdminUsuarios').classList.add('hidden');
       }
-
+      document.body.classList.remove('auth-required');
+      document.getElementById('loginScreen').classList.add('hidden');
       restaurarRotaAtual();
       carregarProgresso();
+    }, function() {
+      authToken = '';
+      try { sessionStorage.removeItem('bau_auth_token'); } catch (e) {}
+      mostrarLogin();
     });
   }
 
@@ -1830,6 +1912,7 @@ input,textarea,select{min-width:0;max-width:100%}
       corpoEditor.addEventListener('input', invalidarEdicao);
       corpoEditor.addEventListener('change', invalidarEdicao);
     }
+    try { authToken = sessionStorage.getItem('bau_auth_token') || ''; } catch (e) { authToken = ''; }
     iniciar();
   });
 </script>
