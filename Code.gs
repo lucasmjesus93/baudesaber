@@ -1,5 +1,45 @@
 
 const NOME_SISTEMA = 'Baú de Saber';
+/* AUTENTICAÇÃO POR CÓDIGO DE E-MAIL */
+function chaveEmailAcesso_(email) {
+  const bytes=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(email).toLowerCase(),Utilities.Charset.UTF_8);
+  return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/g,'');
+}
+function solicitarCodigoAcesso(emailInformado) {
+  const email=String(emailInformado||'').trim().toLowerCase();
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error('Informe um endereço de e-mail válido.');
+  const cache=CacheService.getScriptCache(), chave=chaveEmailAcesso_(email);
+  const resposta={sucesso:true,mensagem:'Se houver um cadastro ativo com esse e-mail, enviaremos um código de acesso.'};
+  if(cache.get('BAU_OTP_RATE_'+chave)) return resposta;
+  cache.put('BAU_OTP_RATE_'+chave,'1',60);
+  const registro=obterAba_('Usuários').getDataRange().getValues().slice(1).find(l=>String(l[2]||'').trim().toLowerCase()===email&&valorAtivo_(l[4]));
+  if(!registro) return resposta;
+  const codigo=String(Math.floor(100000+Math.random()*900000));
+  const hash=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,email+':'+codigo,Utilities.Charset.UTF_8);
+  cache.put('BAU_OTP_'+chave,Utilities.base64EncodeWebSafe(hash),600);
+  cache.put('BAU_OTP_TRIES_'+chave,'0',600);
+  try{MailApp.sendEmail({to:email,subject:'Seu código de acesso ao Baú de Saber',body:'Olá, '+String(registro[1]||'participante')+'!\n\nSeu código de acesso é: '+codigo+'\n\nEle expira em 10 minutos e só pode ser utilizado uma vez. Se você não solicitou este acesso, ignore esta mensagem.\n\nBaú de Saber — Explore. Aprenda. Evolua.',name:'Baú de Saber'});}
+  catch(e){cache.remove('BAU_OTP_'+chave);throw new Error('Não foi possível enviar o e-mail agora. Tente novamente mais tarde.');}
+  return resposta;
+}
+function validarCodigoAcesso(emailInformado,codigoInformado) {
+  const email=String(emailInformado||'').trim().toLowerCase(),codigo=String(codigoInformado||'').trim();
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||!/^\\d{6}$/.test(codigo)) throw new Error('E-mail ou código inválido.');
+  const cache=CacheService.getScriptCache(),chave=chaveEmailAcesso_(email),guardado=cache.get('BAU_OTP_'+chave);
+  if(!guardado) throw new Error('Código expirado ou inexistente. Solicite um novo código.');
+  const tentativas=Number(cache.get('BAU_OTP_TRIES_'+chave)||0);
+  if(tentativas>=5){cache.remove('BAU_OTP_'+chave);throw new Error('Limite de tentativas atingido. Solicite um novo código.');}
+  const digest=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,email+':'+codigo,Utilities.Charset.UTF_8);
+  if(Utilities.base64EncodeWebSafe(digest)!==guardado){cache.put('BAU_OTP_TRIES_'+chave,String(tentativas+1),600);throw new Error('Código incorreto. Confira a mensagem recebida e tente novamente.');}
+  cache.remove('BAU_OTP_'+chave);cache.remove('BAU_OTP_TRIES_'+chave);
+  const registro=obterAba_('Usuários').getDataRange().getValues().slice(1).find(l=>String(l[2]||'').trim().toLowerCase()===email&&valorAtivo_(l[4]));
+  if(!registro) throw new Error('Este cadastro não está ativo. Procure a administração.');
+  const token=Utilities.getUuid().replace(/-/g,'')+Utilities.getUuid().replace(/-/g,'');
+  cache.put('BAU_AUTH_'+token,email,21600);
+  return {sucesso:true,token:token,usuario:{nome:String(registro[1]||'Participante'),perfil:String(registro[3]||'ALUNO').toUpperCase()}};
+}
+
+
 const EMAIL_MASTER = 'lucasmjesus.93@gmail.com';
 const PROPRIEDADE_PLANILHA = 'BAU_DE_SABER_PLANILHA_ID';
 
@@ -44,16 +84,9 @@ function obterPlanilha_() {
   return SpreadsheetApp.openById(id);
 }
 
-function obterEmailAtual_() {
-  const email = Session.getActiveUser().getEmail();
-
-  if (!email) {
-    throw new Error(
-      'Não foi possível identificar sua Conta Google nesta sessão. ' +
-      'Verifique a implantação do aplicativo.'
-    );
-  }
-
+function obterEmailAtual_(token) {
+  const email=CacheService.getScriptCache().get('BAU_AUTH_'+String(token||''));
+  if(!email) throw new Error('Sua sessão expirou. Entre novamente com seu e-mail.');
   return String(email).trim().toLowerCase();
 }
 
@@ -66,8 +99,8 @@ function gerarId_() {
   return Utilities.getUuid();
 }
 
-function obterUsuarioAtual_() {
-  const email = obterEmailAtual_();
+function obterUsuarioAtual_(token) {
+  const email = obterEmailAtual_(token);
   const aba = obterPlanilha_().getSheetByName('Usuários');
 
   if (!aba) throw new Error('A aba Usuários não foi encontrada.');
@@ -98,8 +131,8 @@ function usuarioPodeAdministrar_(usuario) {
     ['MASTER', 'ADMIN', 'TREINADOR'].includes(usuario.perfil);
 }
 
-function exigirAdministrador_() {
-  const usuario = obterUsuarioAtual_();
+function exigirAdministrador_(token) {
+  const usuario = obterUsuarioAtual_(token);
 
   if (!usuarioPodeAdministrar_(usuario)) {
     throw new Error('Você não possui permissão para executar esta ação.');
@@ -108,8 +141,8 @@ function exigirAdministrador_() {
   return usuario;
 }
 
-function exigirGestaoUsuarios_() {
-  const usuario = obterUsuarioAtual_();
+function exigirGestaoUsuarios_(token) {
+  const usuario = obterUsuarioAtual_(token);
 
   if (usuario.email !== EMAIL_MASTER &&
       !['MASTER', 'ADMIN'].includes(usuario.perfil)) {
@@ -119,8 +152,8 @@ function exigirGestaoUsuarios_() {
   return usuario;
 }
 
-function obterContextoInicial() {
-  const usuario = obterUsuarioAtual_();
+function obterContextoInicial(token) {
+  const usuario = obterUsuarioAtual_(token);
 
   return {
     usuario: usuario,
@@ -152,6 +185,7 @@ function localizarLinhaPorId_(aba, id) {
 ===================================================== */
 
 function configurarBaudeSaber() {
+  throw new Error('A configuração inicial está bloqueada para proteger os dados existentes.');
   const propriedades = PropertiesService.getScriptProperties();
   let id = propriedades.getProperty(PROPRIEDADE_PLANILHA);
   let planilha;
@@ -205,6 +239,7 @@ function configurarBaudeSaber() {
 }
 
 function cadastrarAdministradorMaster() {
+  throw new Error('Esta rotina administrativa está desativada na aplicação publicada.');
   const aba = obterAba_('Usuários');
   const dados = aba.getDataRange().getValues();
 
@@ -228,7 +263,7 @@ function cadastrarAdministradorMaster() {
    TREINAMENTOS — CONSULTA
 ===================================================== */
 
-function listarTreinamentos() {
+function listarTreinamentos(token) {
   const abaT = obterAba_('Treinamentos');
   const abaA = obterAba_('Aulas');
 
@@ -248,8 +283,8 @@ function listarTreinamentos() {
     }));
 }
 
-function listarTreinamentosAdministracao() {
-  exigirAdministrador_();
+function listarTreinamentosAdministracao(token) {
+  exigirAdministrador_(token);
 
   const abaT = obterAba_('Treinamentos');
   const abaA = obterAba_('Aulas');
@@ -278,8 +313,8 @@ function listarTreinamentosAdministracao() {
    TREINAMENTOS — CADASTRO, EDIÇÃO E STATUS
 ===================================================== */
 
-function cadastrarTreinamento(dados) {
-  exigirAdministrador_();
+function cadastrarTreinamento(dados, token) {
+  exigirAdministrador_(token);
 
   if (!dados || !String(dados.titulo || '').trim() ||
       !String(dados.descricao || '').trim()) {
@@ -294,7 +329,7 @@ function cadastrarTreinamento(dados) {
     throw new Error('O título ou a descrição ultrapassou o limite permitido.');
   }
 
-  const usuario = obterUsuarioAtual_();
+  const usuario = obterUsuarioAtual_(token);
   const id = gerarId_();
 
   obterAba_('Treinamentos').appendRow([
@@ -304,8 +339,8 @@ function cadastrarTreinamento(dados) {
   return { sucesso: true, mensagem: 'Treinamento cadastrado.', id: id };
 }
 
-function editarTreinamento(dados) {
-  exigirAdministrador_();
+function editarTreinamento(dados, token) {
+  exigirAdministrador_(token);
 
   if (!dados || !dados.id || !String(dados.titulo || '').trim()) {
     throw new Error('Informe o treinamento e seu título.');
@@ -330,8 +365,8 @@ function editarTreinamento(dados) {
   return { sucesso: true, mensagem: 'Treinamento atualizado.' };
 }
 
-function alterarStatusTreinamento(id, ativo) {
-  exigirAdministrador_();
+function alterarStatusTreinamento(id, ativo, token) {
+  exigirAdministrador_(token);
 
   const aba = obterAba_('Treinamentos');
   const linha = localizarLinhaPorId_(aba, id);
@@ -346,8 +381,8 @@ function alterarStatusTreinamento(id, ativo) {
   };
 }
 
-function excluirTreinamento(id) {
-  exigirAdministrador_();
+function excluirTreinamento(id, token) {
+  exigirAdministrador_(token);
 
   const aba = obterAba_('Treinamentos');
   const linha = localizarLinhaPorId_(aba, id);
@@ -363,8 +398,8 @@ function excluirTreinamento(id) {
   };
 }
 
-function duplicarTreinamento(id) {
-  exigirAdministrador_();
+function duplicarTreinamento(id, token) {
+  exigirAdministrador_(token);
 
   const abaT = obterAba_('Treinamentos');
   const abaA = obterAba_('Aulas');
@@ -374,7 +409,7 @@ function duplicarTreinamento(id) {
 
   const original = abaT.getRange(linha, 1, 1, 7).getValues()[0];
   const novoId = gerarId_();
-  const usuario = obterUsuarioAtual_();
+  const usuario = obterUsuarioAtual_(token);
 
   abaT.appendRow([
     novoId,
@@ -418,7 +453,7 @@ function duplicarTreinamento(id) {
    TREINAMENTO E CONTEÚDO PARA ALUNO
 ===================================================== */
 
-function obterTreinamentoParaAluno(treinamentoId) {
+function obterTreinamentoParaAluno(treinamentoId, token) {
   if (!treinamentoId) throw new Error('Treinamento não informado.');
 
   const abaT = obterAba_('Treinamentos');
@@ -436,7 +471,7 @@ function obterTreinamentoParaAluno(treinamentoId) {
     )
     .sort((a, b) => Number(a[4] || 0) - Number(b[4] || 0));
 
-  const usuario = obterUsuarioAtual_();
+  const usuario = obterUsuarioAtual_(token);
   const progresso = obterAba_('Progresso').getDataRange().getValues().slice(1);
   const aulasConcluidas = progresso
     .filter(p =>
@@ -475,7 +510,7 @@ function obterTreinamentoParaAluno(treinamentoId) {
   };
 }
 
-function obterConteudoAula(treinamentoId, aulaId) {
+function obterConteudoAula(treinamentoId, aulaId, token) {
   const aba = obterAba_('Aulas');
   const dados = aba.getDataRange().getValues();
 
@@ -507,8 +542,8 @@ function obterConteudoAula(treinamentoId, aulaId) {
    GESTÃO DE AULAS
 ===================================================== */
 
-function listarAulasAdministracao(treinamentoId) {
-  exigirAdministrador_();
+function listarAulasAdministracao(treinamentoId, token) {
+  exigirAdministrador_(token);
 
   const aulas = obterAba_('Aulas').getDataRange().getValues().slice(1);
 
@@ -524,8 +559,8 @@ function listarAulasAdministracao(treinamentoId) {
     }));
 }
 
-function alterarStatusAula(aulaId, ativo) {
-  exigirAdministrador_();
+function alterarStatusAula(aulaId, ativo, token) {
+  exigirAdministrador_(token);
 
   const aba = obterAba_('Aulas');
   const linha = localizarLinhaPorId_(aba, aulaId);
@@ -540,8 +575,8 @@ function alterarStatusAula(aulaId, ativo) {
   };
 }
 
-function editarAula(dados) {
-  exigirAdministrador_();
+function editarAula(dados, token) {
+  exigirAdministrador_(token);
 
   if (!dados || !dados.id || !String(dados.titulo || '').trim()) {
     throw new Error('Informe o título da aula.');
@@ -561,8 +596,8 @@ function editarAula(dados) {
   return { sucesso: true, mensagem: 'Aula atualizada.' };
 }
 
-function reordenarAula(aulaId, novaOrdem) {
-  exigirAdministrador_();
+function reordenarAula(aulaId, novaOrdem, token) {
+  exigirAdministrador_(token);
 
   const ordem = Number(novaOrdem);
   if (!Number.isFinite(ordem) || ordem < 1) {
@@ -583,8 +618,8 @@ function reordenarAula(aulaId, novaOrdem) {
    USUÁRIOS
 ===================================================== */
 
-function cadastrarUsuario(dados) {
-  exigirGestaoUsuarios_();
+function cadastrarUsuario(dados, token) {
+  exigirGestaoUsuarios_(token);
 
   if (!dados || !String(dados.nome || '').trim() ||
       !String(dados.email || '').trim()) {
@@ -629,8 +664,8 @@ function cadastrarUsuario(dados) {
   return { sucesso: true, mensagem: 'Usuário cadastrado.' };
 }
 
-function listarUsuariosAdministracao() {
-  exigirGestaoUsuarios_();
+function listarUsuariosAdministracao(token) {
+  exigirGestaoUsuarios_(token);
 
   return obterAba_('Usuários').getDataRange().getValues().slice(1)
     .filter(u => u[0])
@@ -643,8 +678,8 @@ function listarUsuariosAdministracao() {
     }));
 }
 
-function alterarStatusUsuario(id, ativo) {
-  exigirGestaoUsuarios_();
+function alterarStatusUsuario(id, ativo, token) {
+  exigirGestaoUsuarios_(token);
 
   const aba = obterAba_('Usuários');
   const linha = localizarLinhaPorId_(aba, id);
@@ -666,8 +701,8 @@ function alterarStatusUsuario(id, ativo) {
   };
 }
 
-function editarUsuario(dados) {
-  exigirGestaoUsuarios_();
+function editarUsuario(dados, token) {
+  exigirGestaoUsuarios_(token);
 
   if (!dados || !dados.id || !String(dados.nome || '').trim()) {
     throw new Error('Informe o usuário e o nome.');
@@ -701,8 +736,8 @@ function editarUsuario(dados) {
    PROGRESSO
 ===================================================== */
 
-function registrarAulaConcluida(treinamentoId, aulaId) {
-  const usuario = obterUsuarioAtual_();
+function registrarAulaConcluida(treinamentoId, aulaId, token) {
+  const usuario = obterUsuarioAtual_(token);
   const abaAulas = obterAba_('Aulas');
   const abaProgresso = obterAba_('Progresso');
 
@@ -738,8 +773,8 @@ function registrarAulaConcluida(treinamentoId, aulaId) {
   };
 }
 
-function obterMeuProgresso() {
-  const usuario = obterUsuarioAtual_();
+function obterMeuProgresso(token) {
+  const usuario = obterUsuarioAtual_(token);
   const planilha = obterPlanilha_();
 
   const treinamentos = planilha.getSheetByName('Treinamentos')
@@ -798,8 +833,8 @@ function obterMeuProgresso() {
    IMPORTAÇÃO JSON
 ===================================================== */
 
-function prepararEstruturaImportacao() {
-  exigirAdministrador_();
+function prepararEstruturaImportacao(token) {
+  exigirAdministrador_(token);
 
   const aba = obterAba_('Aulas');
   const cabecalhos = {
@@ -916,8 +951,8 @@ function interpretarConteudoJSON_(texto) {
   };
 }
 
-function validarConteudoJSON(texto) {
-  exigirAdministrador_();
+function validarConteudoJSON(texto, token) {
+  exigirAdministrador_(token);
 
   const dados = interpretarConteudoJSON_(texto);
 
@@ -932,8 +967,8 @@ function validarConteudoJSON(texto) {
   };
 }
 
-function importarConteudoJSON(treinamentoId, texto) {
-  exigirAdministrador_();
+function importarConteudoJSON(treinamentoId, texto, token) {
+  exigirAdministrador_(token);
 
   if (!treinamentoId) throw new Error('Selecione um treinamento.');
 
@@ -947,7 +982,7 @@ function importarConteudoJSON(treinamentoId, texto) {
 
   if (!treinamento) throw new Error('Treinamento não encontrado ou inativo.');
 
-  prepararEstruturaImportacao();
+  prepararEstruturaImportacao(token);
 
   const bloqueio = LockService.getScriptLock();
   bloqueio.waitLock(30000);
@@ -997,13 +1032,13 @@ function importarConteudoJSON(treinamentoId, texto) {
    DIAGNÓSTICO
 ===================================================== */
 
-function testarIdentidadeAdministrador() {
-  return Session.getActiveUser().getEmail() || 'IDENTIDADE_NAO_DISPONIVEL';
+function testarIdentidadeAdministrador(token) {
+  return obterEmailAtual_(token);
 }
 
-function podeGerenciarTreinamentos() {
+function podeGerenciarTreinamentos(token) {
   try {
-    return usuarioPodeAdministrar_(obterUsuarioAtual_());
+    return usuarioPodeAdministrar_(obterUsuarioAtual_(token));
   } catch (e) {
     return false;
   }
