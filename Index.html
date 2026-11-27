@@ -513,6 +513,7 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
   }
 
   function preencherSelectsTreinamentos(lista) {
+    window.treinamentosImportacao = lista;
     const opcoes = '<option value="">Selecione um treinamento</option>' +
       lista.filter(t => t.ativo).map(t =>
         `<option value="${t.id}">${escapar(t.titulo)}</option>`
@@ -520,6 +521,12 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
 
     document.getElementById('treinamentoImportacao').innerHTML = opcoes;
     document.getElementById('seletorTreinamentoAulas').innerHTML = opcoes;
+  }
+
+  function preencherSeletorImportacao() {
+    servidor('listarTreinamentosAdministracao', [], function(lista) {
+      preencherSelectsTreinamentos(lista);
+    });
   }
 
   function salvarTreinamento() {
