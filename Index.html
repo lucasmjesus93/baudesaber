@@ -45,6 +45,37 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
 .hero-scene img{position:relative;z-index:1;display:block;width:100%;max-width:430px;height:auto;max-height:330px;object-fit:contain;filter:drop-shadow(0 18px 20px #07162b55);border-radius:18px}
 @media(max-width:800px){.hero-scene{max-height:none!important}.hero-scene img{max-width:430px;max-height:280px;width:100%}}
 @media(max-width:480px){.hero-scene{max-height:none!important}.hero-scene img{max-width:360px;max-height:245px;width:100%}}
+
+/* LEITURA — ESTAÇÃO DE APRENDIZAGEM */
+.lesson-reader{max-width:900px;margin:0 auto 22px;padding:clamp(18px,3.2vw,34px)}
+.lesson-heading{padding:22px 0 8px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.lesson-heading h2{max-width:760px;font-size:clamp(27px,4vw,38px);line-height:1.16;margin:6px 0 13px}
+.lesson-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lesson-body{max-width:760px;margin:24px auto 30px}
+.lesson-body p,.lesson-body li{font-size:15px;line-height:1.9;color:#3d4b60}
+.lesson-body p{margin:10px 0 18px}
+.lesson-body h3{font-size:21px;line-height:1.3;margin:8px 0 12px}
+.lesson-body ul{padding-left:22px}
+.lesson-body li{padding-left:3px;margin:8px 0}
+.lesson-kicker{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;font-weight:850;color:var(--blue);margin-bottom:7px}
+.lesson-objectives,.lesson-intro,.lesson-examples,.lesson-activity,.lesson-summary{padding:20px 22px;border-radius:15px;margin:20px 0}
+.lesson-objectives{background:#eef3fb;border:1px solid #dce6f4}
+.lesson-intro{background:#fff9ec;border-left:4px solid var(--gold)}
+.lesson-examples{background:#f5f7fa;border:1px solid var(--line)}
+.lesson-activity{background:#edf7f1;border-left:4px solid var(--green)}
+.lesson-summary{background:#172b4d;color:#fff}
+.lesson-summary h3,.lesson-summary p{color:#fff}
+.lesson-summary .lesson-kicker{color:var(--gold)}
+.lesson-section{padding:18px 0 20px;border-bottom:1px solid var(--line)}
+.lesson-section:last-of-type{border-bottom:0}
+.lesson-assessment{margin-top:30px;padding-top:22px;border-top:2px solid var(--line)}
+.lesson-assessment .questao{background:#f5f7fa;border:1px solid #e6eaf0;padding:17px;margin:14px 0}
+.lesson-assessment .questao>strong{display:block;line-height:1.6;margin-bottom:12px}
+.lesson-finish{max-width:760px;margin:0 auto;padding:20px;border-radius:15px;background:#f5f7fa;border:1px solid var(--line)}
+.lesson-finish p{margin:5px 0 12px}
+.lesson-finish .mensagem{margin-bottom:0}
+@media(max-width:600px){.lesson-reader{padding:15px}.lesson-body{margin:18px auto}.lesson-body p,.lesson-body li{font-size:14px;line-height:1.8}.lesson-objectives,.lesson-intro,.lesson-examples,.lesson-activity,.lesson-summary{padding:16px}.lesson-finish{padding:16px}.lesson-finish button{width:100%}}
+
 </style>
 </head>
 
@@ -294,48 +325,52 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
   function renderizarAula(aula) {
     const c = aula.conteudo;
     let html = `
-      <div class="card conteudo">
+      <article class="card conteudo lesson-reader">
         <button class="secondary" onclick="fecharAula()">← Voltar ao mapa de estações</button>
-        <div class="eyebrow" style="margin-top:18px">Você chegou a uma nova estação</div><h2>${escapar(aula.titulo)}</h2><p class="muted">${escapar(aula.modulo || '')} · Explore o conteúdo e marque esta parada como concluída quando terminar.</p>
-      <div class="companion-tip"><div class="companion-avatar">🐉</div><div><strong>Tico diz: vamos nessa!</strong><p>Leia com calma, explore as ideias e siga no seu ritmo. Estou aqui com você nesta parada.</p></div></div>
+        <div class="lesson-heading">
+          <div class="eyebrow">Estação de aprendizagem</div>
+          <h2>${escapar(aula.titulo)}</h2>
+          <div class="lesson-meta"><span class="tag">${escapar(aula.modulo || 'Sua jornada')}</span><span class="muted">Leia no seu ritmo · Você está no controle da viagem</span></div>
+        </div>
+        <div class="companion-tip"><div class="companion-avatar">🐉</div><div><strong>Tico diz: vamos nessa!</strong><p>Uma ideia de cada vez. Faça pausas, releia quando quiser e conecte o que aprender com situações do dia a dia.</p></div></div>
+        <div class="lesson-body">
       `;
 
     if (typeof c === 'string') {
-      html += `<p>${escapar(c)}</p>`;
+      html += `<div class="lesson-panel">${escapar(c)}</div>`;
     } else {
-      if (Array.isArray(c.objectives)) {
-        html += '<h3>Objetivos de aprendizagem</h3><ul>' +
-          c.objectives.map(x => `<li>${escapar(x)}</li>`).join('') + '</ul>';
+      if (Array.isArray(c.objectives) && c.objectives.length) {
+        html += '<section class="lesson-objectives"><div class="lesson-kicker">Nesta parada você vai</div><h3>Objetivos de aprendizagem</h3><ul>' +
+          c.objectives.map(x => `<li>${escapar(x)}</li>`).join('') + '</ul></section>';
       }
 
       if (c.introduction) {
-        html += `<h3>Introdução</h3><p>${escapar(c.introduction)}</p>`;
+        html += `<section class="lesson-intro"><div class="lesson-kicker">Ponto de partida</div><h3>Vamos começar?</h3><p>${escapar(c.introduction)}</p></section>`;
       }
 
       if (Array.isArray(c.sections)) {
-        c.sections.forEach(s => {
-          html += `<h3>${escapar(s.heading)}</h3><p>${escapar(s.body)}</p>`;
+        c.sections.forEach((s, i) => {
+          html += `<section class="lesson-section"><div class="lesson-kicker">Estação ${String(i + 1).padStart(2, '0')}</div><h3>${escapar(s.heading)}</h3><p>${escapar(s.body)}</p></section>`;
         });
       }
 
-      if (Array.isArray(c.examples)) {
-        html += '<h3>Exemplos</h3><ul>' +
-          c.examples.map(x => `<li>${escapar(typeof x === 'string' ? x : JSON.stringify(x))}</li>`).join('') +
-          '</ul>';
+      if (Array.isArray(c.examples) && c.examples.length) {
+        html += '<section class="lesson-examples"><div class="lesson-kicker">Trazendo para a prática</div><h3>Exemplos</h3><ul>' +
+          c.examples.map(x => `<li>${escapar(typeof x === 'string' ? x : JSON.stringify(x))}</li>`).join('') + '</ul></section>';
       }
 
       if (c.activity) {
         const atividade = typeof c.activity === 'string'
           ? c.activity : c.activity.description || JSON.stringify(c.activity);
-        html += `<h3>Atividade</h3><p>${escapar(atividade)}</p>`;
+        html += `<section class="lesson-activity"><div class="lesson-kicker">Hora de experimentar</div><h3>Atividade prática</h3><p>${escapar(atividade)}</p></section>`;
       }
 
       if (c.summary) {
-        html += `<h3>Resumo</h3><p>${escapar(c.summary)}</p>`;
+        html += `<section class="lesson-summary"><div class="lesson-kicker">O que fica desta parada</div><h3>Resumo</h3><p>${escapar(c.summary)}</p></section>`;
       }
 
       if (c.assessment && Array.isArray(c.assessment.questions)) {
-        html += '<h3>Avaliação</h3>';
+        html += '<section class="lesson-assessment"><div class="lesson-kicker">Conferindo sua aprendizagem</div><h3>Desafio da estação</h3><p class="muted">Responda às questões e depois confira os comentários para consolidar o que aprendeu.</p>';
         c.assessment.questions.forEach((q, i) => {
           html += `
             <div class="questao">
@@ -352,15 +387,18 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
         });
 
         html += '<button class="gold" onclick="corrigirAvaliacao()">Corrigir avaliação</button>';
-        html += '<div id="resultadoAvaliacao"></div>';
+        html += '<div id="resultadoAvaliacao"></div></section>';
       }
     }
 
     html += `
-        <hr class="separador">
-        <button class="success" onclick="concluirAula()">Marcar aula como concluída</button>
-        <div id="msgConclusao" class="mensagem"></div>
-      </div>
+        </div>
+        <div class="lesson-finish">
+          <div><strong>Chegou ao fim desta estação?</strong><p class="muted">Quando estiver pronto, registre sua conclusão e avance na jornada.</p></div>
+          <button class="success" onclick="concluirAula()">Marcar aula como concluída</button>
+          <div id="msgConclusao" class="mensagem"></div>
+        </div>
+      </article>
     `;
 
     document.getElementById('areaAula').innerHTML = html;
