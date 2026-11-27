@@ -385,6 +385,12 @@ input,textarea,select{min-width:0;max-width:100%}
 .lesson-route-progress{height:5px;margin-top:15px;background:#e9edf3;border-radius:9px;overflow:hidden}.lesson-route-progress span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--gold));border-radius:9px;transition:width .25s}
 .lesson-station-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 0 20px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#f7f9fc}.lesson-station-nav span{color:var(--muted);font-size:11px;font-weight:800;white-space:nowrap}.lesson-station-nav button{min-width:0}.lesson-station-nav-bottom{margin-top:20px;margin-bottom:0;border:0;border-top:1px solid var(--line);border-radius:0;padding:18px 0 0;background:transparent}
 @media(max-width:700px){.creation-options{padding:14px}.creation-options-grid{grid-template-columns:1fr;gap:0}.lesson-station-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lesson-station-nav span{grid-column:1/-1;grid-row:1;text-align:center}.lesson-station-nav button{width:100%;min-height:46px}.lesson-station-nav-bottom{grid-template-columns:1fr 1fr}}
+
+/* HIERARQUIA FERROVIÁRIA: MALHA > LINHA > ESTAÇÃO > CONTEÚDO */
+.railway-line-card{border-width:2px;border-color:#d5deea}.railway-line-card>.route-title{padding-bottom:13px;border-bottom:1px solid var(--line)}.railway-line-stations{padding-top:8px;padding-bottom:8px}
+.route-module-label{position:relative;display:flex;flex-direction:column;gap:3px;margin:15px 0 5px -15px;padding:9px 12px 9px 15px;border-left:3px solid var(--gold);background:#f8f5ed;border-radius:0 9px 9px 0}.route-module-label span{font-size:9px;letter-spacing:1.1px;text-transform:uppercase;font-weight:850;color:#92702e}.route-module-label strong{font-size:12px;color:var(--navy)}
+.lesson-line-name{font-size:10px;color:var(--blue);font-weight:800;white-space:normal;text-align:right}.next-station-question{margin-top:18px;padding:clamp(17px,3vw,25px);border:1px solid #d8e2ef;border-radius:17px;background:linear-gradient(135deg,#f7f9fd,#fffaf0)}.next-station-question h3{margin:6px 0;font-size:clamp(19px,3vw,24px);color:var(--navy)}.next-station-question p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}.next-station-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:17px}.next-station-actions button{min-height:46px}.lesson-station-nav-bottom{display:none}
+@media(max-width:600px){.route-module-label{margin-left:-14px}.next-station-actions{display:grid;grid-template-columns:1fr}.next-station-actions button{width:100%}.lesson-line-name{grid-column:1/-1;text-align:center}}
 </style>
 </head>
 
@@ -415,13 +421,13 @@ input,textarea,select{min-width:0;max-width:100%}
 <div class="card stat-card"><div class="stat-icon">↗</div><div><div class="muted">Sua evolução</div><div class="stat" id="percentualInicio">0%</div></div></div></div>
 <div class="section-heading"><h3>A jornada de Tom e Tico</h3><span>Da primeira estação ao Saber Pleno</span></div><div class="grid">
 <div class="card journey-step"><span class="tag">01 · EMBARCAR</span><h3 style="margin-top:12px">Escolha uma linha</h3><p class="muted">Tom consulta o mapa, Tico fareja novas descobertas e você escolhe qual conhecimento explorar primeiro.</p></div>
-<div class="card journey-step"><span class="tag" style="background:#e7f3ec;color:#27845c">02 · DESCOBRIR</span><h3 style="margin-top:12px">Desça em cada estação</h3><p class="muted">Cada módulo é uma parada. Cada aula revela uma ideia, uma habilidade ou uma nova possibilidade.</p></div>
+<div class="card journey-step"><span class="tag" style="background:#e7f3ec;color:#27845c">02 · DESCOBRIR</span><h3 style="margin-top:12px">Desça em cada estação</h3><p class="muted">Cada treinamento é uma linha da malha ferroviária. Cada aula é uma estação onde uma nova descoberta espera por você.</p></div>
 <div class="card journey-step"><span class="tag" style="background:#fbf1dc;color:#94671c">03 · EVOLUIR</span><h3 style="margin-top:12px">Aproxime-se do Saber Pleno</h3><p class="muted">As estações conquistadas mostram o quanto você avançou. Não existe corrida: sua jornada acontece no seu ritmo.</p></div></div>
 <div class="companion-tip"><div class="companion-avatar">🐉</div><div><strong>Tico está com você!</strong><p>Errou? Tudo bem. Aprender também é tentar de novo. Cada parada é uma oportunidade de crescer.</p></div></div>
 <div class="journey-destination"><span class="destination-star">✦</span><div><strong>Destino final: Saber Pleno</strong><small>O conhecimento não é um ponto de chegada, mas um mundo inteiro para explorar.</small></div></div>
 <div class="section-heading"><h3>Pronto para embarcar?</h3><span>Seu próximo passo começa aqui</span></div><div class="card linha"><div><h3>Descubra novos conhecimentos</h3><p class="muted">Seu mapa está esperando para ser explorado.</p></div><button class="primary" onclick="mostrarTela('explorar')">Explorar treinamentos →</button></div>
 </section>
-<section class="view" id="explorar"><div class="eyebrow">Estação de partida</div><h2>Escolha seu próximo destino</h2><p class="subtitulo">Cada treinamento é uma nova linha de descobertas. Embarque quando quiser e avance no seu ritmo.</p><div class="catalog-discovery" id="ferramentasCatalogo"><div class="catalog-tools"><label class="sr-only" for="buscaTreinamentos">Buscar treinamento</label><span class="catalog-search-icon" aria-hidden="true">⌕</span><input id="buscaTreinamentos" type="search" placeholder="O que você quer aprender hoje?" oninput="filtrarCatalogo(this.value)" autocomplete="off"><label class="sr-only" for="ordenacaoCatalogo">Ordenar treinamentos</label><select id="ordenacaoCatalogo" onchange="filtrarCatalogo(document.getElementById(&quot;buscaTreinamentos&quot;).value)"><option value="recomendados">Recomendados</option><option value="az">Ordem alfabética</option><option value="aulas">Mais estações</option></select></div><div class="catalog-filter-heading"><span>Explore por tema</span><span id="contadorCatalogo" class="muted" aria-live="polite"></span></div><div id="filtrosCategoria" class="catalog-chips" aria-label="Filtrar por categoria"></div></div><div id="catalogo"></div><div id="areaTreinamento" class="workspace-panel"></div><div id="areaAula" class="workspace-panel"></div></section>
+<section class="view" id="explorar"><div class="eyebrow">Malha ferroviária</div><h2>Escolha uma linha para explorar</h2><p class="subtitulo">Todos os treinamentos formam a malha de conhecimento do Baú de Saber. Escolha uma linha e percorra suas estações no seu ritmo.</p><div class="catalog-discovery" id="ferramentasCatalogo"><div class="catalog-tools"><label class="sr-only" for="buscaTreinamentos">Buscar treinamento</label><span class="catalog-search-icon" aria-hidden="true">⌕</span><input id="buscaTreinamentos" type="search" placeholder="O que você quer aprender hoje?" oninput="filtrarCatalogo(this.value)" autocomplete="off"><label class="sr-only" for="ordenacaoCatalogo">Ordenar treinamentos</label><select id="ordenacaoCatalogo" onchange="filtrarCatalogo(document.getElementById(&quot;buscaTreinamentos&quot;).value)"><option value="recomendados">Recomendados</option><option value="az">Ordem alfabética</option><option value="aulas">Mais estações</option></select></div><div class="catalog-filter-heading"><span>Explore por tema</span><span id="contadorCatalogo" class="muted" aria-live="polite"></span></div><div id="filtrosCategoria" class="catalog-chips" aria-label="Filtrar por categoria"></div></div><div id="catalogo"></div><div id="areaTreinamento" class="workspace-panel"></div><div id="areaAula" class="workspace-panel"></div></section>
 <section class="view" id="progresso"><div class="eyebrow">Seu caminho até aqui</div><h2>Minha jornada</h2><p class="subtitulo">Cada estação conquistada representa algo novo que você aprendeu. Continue avançando!</p><div id="painelProgresso"></div><div class="companion-tip"><div class="companion-avatar">🐉</div><div><strong>Uma mensagem do Tico</strong><p>Olhe para trás e veja quantas estações você já conquistou. Seu próximo destino está esperando por você!</p></div></div></section>
 <section class="view" id="administracao"><div class="eyebrow">Painel de controle</div><h2>Estação de gestão</h2><p class="subtitulo">Organize destinos, prepare conteúdos e acompanhe quem embarca nessa jornada.</p>
 <div class="admin-tabs" role="tablist" aria-label="Seções da estação de gestão"><button type="button" class="admin-tab" data-admin-tab="treinamentos" role="tab" aria-selected="true" onclick="mostrarAdminAba('treinamentos')">Treinamentos</button><button type="button" class="admin-tab" data-admin-tab="conteudos" role="tab" aria-selected="false" onclick="mostrarAdminAba('conteudos')">Aulas e módulos</button><button type="button" id="btnAdminUsuarios" class="admin-tab" data-admin-tab="usuarios" role="tab" aria-selected="false" onclick="mostrarAdminAba('usuarios')">Participantes</button><button type="button" class="admin-tab" data-admin-tab="importacao" role="tab" aria-selected="false" onclick="mostrarAdminAba('importacao')">Importar conteúdo</button></div><hr class="separador">
@@ -787,11 +793,11 @@ input,textarea,select{min-width:0;max-width:100%}
       let html = `
         <div class="card">
           <button class="secondary" onclick="voltarCatalogo()">← Voltar aos destinos</button>
-          <div class="eyebrow" style="margin-top:18px">Linha de aprendizagem</div>
+          <div class="eyebrow" style="margin-top:18px">Linha da malha ferroviária</div>
           <h2>${escapar(t.titulo)}</h2>
           <p class="subtitulo">${escapar(t.descricao)}</p>
           <div class="metro-intro">
-            <span class="tag">${t.totalAulas} estações nesta jornada</span>
+            <span class="tag">${t.totalAulas} estações nesta linha</span>
             <div class="metro-key"><span><i class="key-dot"></i> Disponível</span><span><i class="key-dot current"></i> Próxima parada</span><span><i class="key-dot done"></i> Concluída</span></div>
           </div>
           <div class="linha" style="margin-top:18px">
@@ -800,33 +806,28 @@ input,textarea,select{min-width:0;max-width:100%}
           </div>
           <div class="progress-bg"><div class="progress-fill" id="progressoTreinamentoBarra" style="width:${percentual}%"></div></div>
         </div>`;
-      const coresLinha = ['#315d9b','#27845c','#c58d27','#8a5aa6','#c05b45'];
-      t.modulos.forEach((m, indice) => {
-        const cor = coresLinha[indice % coresLinha.length];
-        const concluidasModulo = m.aulas.filter(a => concluidas.has(String(a.id))).length;
-        const percentualModulo = m.aulas.length
-          ? Math.round(concluidasModulo / m.aulas.length * 100) : 0;
-        html += `
-          <div class="route-card" data-module-index="${indice}">
-            <div class="route-title"><span class="route-line-badge" style="background:${cor}">${indice+1}</span><div style="flex:1"><span class="eyebrow">Linha ${indice+1}</span><h3 style="margin:0">${escapar(m.titulo)}</h3><small class="muted">${concluidasModulo} de ${m.aulas.length} estações · ${percentualModulo}%</small></div></div>
-            <div class="progress-bg"><div class="progress-fill" style="width:${percentualModulo}%"></div></div>
-            <div class="route-stations" style="--route-color:${cor}">
-              ${m.aulas.map((a,pos)=>{
-                const feita = concluidas.has(String(a.id));
-                const proxima = !feita && !proximaEstacaoDefinida;
-                if (proxima) proximaEstacaoDefinida = true;
-                const classe = feita ? 'concluida' : (proxima ? 'current' : '');
-                const estado = feita ? 'Estação conquistada' : (proxima ? 'Próxima parada' : 'Disponível para explorar');
-                return `
-                  <button class="station ${classe}" data-aula-id="${escapar(a.id)}" data-module-index="${indice}" aria-current="${aulaParaAbrir && String(aulaParaAbrir) === String(a.id) ? "page" : "false"}" onclick="abrirAula('${escaparJS(a.id)}')"><span class="station-node"></span><span class="station-copy"><strong>${escapar(a.titulo)}</strong><small>Estação ${pos+1} · ${estado}</small></span></button>
-                `;
-              }).join('')}
-            </div>
-          </div>`;
+      const corLinha = '#315d9b';
+      let numeroEstacao = 0;
+      const todasEstacoes = t.modulos.flatMap(modulo => modulo.aulas);
+      html += '<div class="route-card railway-line-card" data-line-id="' + escapar(t.id) + '">' +
+        '<div class="route-title"><span class="route-line-badge" style="background:' + corLinha + '">●</span><div style="flex:1"><span class="eyebrow">Percurso desta linha</span><h3 style="margin:0">' + escapar(t.titulo) + '</h3><small class="muted">' + todasEstacoes.length + ' estações distribuídas em ' + t.modulos.length + ' trechos de aprendizagem</small></div></div>' +
+        '<div class="route-stations railway-line-stations" style="--route-color:' + corLinha + '">';
+      t.modulos.forEach((modulo, indiceModulo) => {
+        html += '<div class="route-module-label"><span>Trecho ' + (indiceModulo + 1) + '</span><strong>' + escapar(modulo.titulo) + '</strong></div>';
+        modulo.aulas.forEach(aula => {
+          numeroEstacao++;
+          const feita = concluidas.has(String(aula.id));
+          const proxima = !feita && !proximaEstacaoDefinida;
+          if (proxima) proximaEstacaoDefinida = true;
+          const classe = feita ? 'concluida' : (proxima ? 'current' : '');
+          const estado = feita ? 'Estação conquistada' : (proxima ? 'Próxima parada' : 'Disponível para explorar');
+          html += '<button class="station ' + classe + '" data-aula-id="' + escapar(aula.id) + '" data-module-index="' + indiceModulo + '" aria-current="' + (aulaParaAbrir && String(aulaParaAbrir) === String(aula.id) ? 'page' : 'false') + '" onclick="abrirAula(\'' + escaparJS(aula.id) + '\')"><span class="station-node"></span><span class="station-copy"><strong>' + escapar(aula.titulo) + '</strong><small>Estação ' + numeroEstacao + ' · ' + estado + '</small></span></button>';
+        });
       });
+      html += '</div></div>';
       document.getElementById('areaTreinamento').innerHTML = html;
-      const moduloDaProximaParada = document.querySelector('#areaTreinamento .station.current')?.closest('.route-card');
-      if (moduloDaProximaParada) moduloDaProximaParada.classList.add('module-current');
+      const linhaAtual = document.querySelector('#areaTreinamento .station.current')?.closest('.route-card');
+      if (linhaAtual) linhaAtual.classList.add('module-current');
       if (aulaParaAbrir) abrirAula(aulaParaAbrir, silencioso);
       else {
         restaurandoRota = false;
@@ -908,7 +909,7 @@ input,textarea,select{min-width:0;max-width:100%}
         <nav class="lesson-station-nav" aria-label="Navegação entre estações">
           <button class="secondary" onclick="navegarEstacao(-1)" ${anterior ? '' : 'disabled'}>← Estação anterior</button>
           <span>Estação ${numeroEstacao} / ${todasAulas.length}</span>
-          <button class="primary" onclick="navegarEstacao(1)" ${proxima ? '' : 'disabled'}>Próxima estação →</button>
+          <span class="lesson-line-name">${escapar(treinamentoAtual.titulo)}</span>
         </nav>
         <div class="companion-tip"><div class="companion-avatar">🐉</div><div><strong>Tico diz: vamos nessa!</strong><p>Uma ideia de cada vez. Faça pausas, releia quando quiser e conecte o que aprender com situações do dia a dia.</p></div></div>
         <div class="lesson-body">
@@ -928,7 +929,7 @@ input,textarea,select{min-width:0;max-width:100%}
 
       if (Array.isArray(c.sections)) {
         c.sections.forEach((s, i) => {
-          html += `<section class="lesson-section"><div class="lesson-kicker">Estação ${String(i + 1).padStart(2, '0')}</div><h3>${escapar(s.heading)}</h3><p>${escapar(s.body)}</p></section>`;
+          html += `<section class="lesson-section"><div class="lesson-kicker">Parte ${String(i + 1).padStart(2, '0')}</div><h3>${escapar(s.heading)}</h3><p>${escapar(s.body)}</p></section>`;
         });
       }
 
@@ -972,13 +973,18 @@ input,textarea,select{min-width:0;max-width:100%}
     html += `
         </div>
         <div class="lesson-finish">
-          <div><strong>Chegou ao fim desta estação?</strong><p class="muted">Quando estiver pronto, registre sua conclusão e avance na jornada.</p></div>
-          <button class="success" onclick="concluirAula()">Marcar aula como concluída</button>
+          <div><strong>Você chegou ao fim desta estação.</strong><p class="muted">Registre sua conclusão e escolha como deseja continuar sua viagem.</p></div>
+          <button class="success" onclick="concluirAula()">Marcar estação como concluída</button>
           <div id="msgConclusao" class="mensagem"></div>
-          <nav class="lesson-station-nav lesson-station-nav-bottom" aria-label="Avançar ou retornar entre estações">
-            <button class="secondary" onclick="navegarEstacao(-1)" ${anterior ? '' : 'disabled'}>← Anterior</button>
-            <button class="primary" onclick="navegarEstacao(1)" ${proxima ? '' : 'disabled'}>Próxima estação →</button>
-          </nav>
+          <div class="next-station-question">
+            <span class="eyebrow">Sua próxima parada</span>
+            <h3>${proxima ? 'Avançar para a próxima estação?' : 'Você chegou ao fim desta linha!'}</h3>
+            <p>${proxima ? 'Uma nova etapa da jornada está esperando por você. Quer continuar agora?' : 'Parabéns por percorrer todas as estações deste treinamento. Você pode voltar ao mapa ou revisar esta linha.'}</p>
+            <div class="next-station-actions">
+              ${anterior ? '<button class="secondary" onclick="navegarEstacao(-1)">← Estação anterior</button>' : '<button class="secondary" onclick="fecharAula()">Voltar ao mapa da linha</button>'}
+              ${proxima ? '<button class="primary" onclick="navegarEstacao(1)">Sim, avançar →</button>' : '<button class="primary" onclick="fecharAula()">Concluir percurso</button>'}
+            </div>
+          </div>
         </div>
       </article>
     `;
@@ -1090,21 +1096,24 @@ input,textarea,select{min-width:0;max-width:100%}
         servidor('obterTreinamentoParaAluno', [t.id], function(detalhes) {
           const destino = document.getElementById('mapaProgresso' + indice);
           if (!destino) return;
-          const cores = ['#315d9b','#27845c','#c58d27','#8a5aa6','#c05b45'];
+          const corLinha = '#315d9b';
+          let numeroEstacao = 0;
           let primeiraPendente = false;
-          destino.innerHTML = detalhes.modulos.map(function(modulo, mi) {
-            const cor = cores[mi % cores.length];
-            const estacoes = modulo.aulas.map(function(aula, ai) {
+          let mapa = '<div class="route-stations railway-line-stations" style="--route-color:' + corLinha + '">';
+          detalhes.modulos.forEach(function(modulo, mi) {
+            mapa += '<div class="route-module-label"><span>Trecho ' + (mi + 1) + '</span><strong>' + escapar(modulo.titulo) + '</strong></div>';
+            modulo.aulas.forEach(function(aula) {
+              numeroEstacao++;
               const feita = Boolean(aula.concluida);
               const proxima = !feita && !primeiraPendente;
               if (proxima) primeiraPendente = true;
               const classe = feita ? 'concluida' : (proxima ? 'current' : '');
               const estado = feita ? 'Conquistada' : (proxima ? 'Próxima parada' : 'Aguardando sua visita');
-              return '<button class="station ' + classe + '" onclick="abrirEstacaoDoMapa(\'' + escaparJS(t.id) + '\',\'' + escaparJS(aula.id) + '\')"><span class="station-node"></span><span class="station-copy"><strong>' + escapar(aula.titulo) + '</strong><small>Estação ' + (ai + 1) + ' · ' + estado + '</small></span></button>';
-            }).join('');
-            const feitasModulo = modulo.aulas.filter(function(a) { return a.concluida; }).length;
-            return '<section class="progress-route-module"><div class="route-title"><span class="route-line-badge" style="background:' + cor + '">' + (mi + 1) + '</span><div><strong>' + escapar(modulo.titulo) + '</strong><small class="muted" style="display:block">' + feitasModulo + ' de ' + modulo.aulas.length + ' estações</small></div></div><div class="route-stations" style="--route-color:' + cor + '">' + estacoes + '</div></section>';
-          }).join('') || '<p class="muted">Este destino ainda não possui estações disponíveis.</p>';
+              mapa += '<button class="station ' + classe + '" onclick="abrirEstacaoDoMapa(\'' + escaparJS(t.id) + '\',\'' + escaparJS(aula.id) + '\')"><span class="station-node"></span><span class="station-copy"><strong>' + escapar(aula.titulo) + '</strong><small>Estação ' + numeroEstacao + ' · ' + estado + '</small></span></button>';
+            });
+          });
+          mapa += '</div>';
+          destino.innerHTML = mapa || '<p class="muted">Este destino ainda não possui estações disponíveis.</p>';
         }, function() {
           const destino = document.getElementById('mapaProgresso' + indice);
           if (destino) destino.innerHTML = '<span class="muted">Não foi possível carregar as estações deste destino.</span>';
@@ -1621,7 +1630,7 @@ input,textarea,select{min-width:0;max-width:100%}
         '</div>';
       modulo.lessons.forEach((aula, ai) => {
         const base = 'modules.' + mi + '.lessons.' + ai;
-        html += '<div class="json-lesson-editor"><div class="editor-lesson-kicker">ESTAÇÃO ' + (ai + 1) + '</div><h4>' + escapar(aula.title) + '</h4>' +
+        html += '<div class="json-lesson-editor"><div class="editor-lesson-kicker">AULA / ESTAÇÃO ' + (ai + 1) + '</div><h4>' + escapar(aula.title) + '</h4>' +
           '<div class="json-editor-grid">' +
           campoEditorJSON('Título da aula',base + '.title',aula.title,{full:true}) +
           campoEditorJSON('Objetivos (um por linha)',base + '.objectives',aula.objectives,{full:true,lines:true}) +
