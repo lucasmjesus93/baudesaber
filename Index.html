@@ -454,6 +454,7 @@ input,textarea,select{min-width:0;max-width:100%}
     </div>
     <div class="mensagem" id="msgImportacao"></div>
   </div>
+  </div>
   <section id="telaEdicaoConteudo" class="editor-screen hidden" aria-labelledby="tituloEdicaoConteudo">
     <div class="editor-screen-heading">
       <button type="button" class="secondary" onclick="voltarParaEntradaJSON()">← Voltar à importação</button>
@@ -801,6 +802,8 @@ input,textarea,select{min-width:0;max-width:100%}
           </div>`;
       });
       document.getElementById('areaTreinamento').innerHTML = html;
+      const moduloDaProximaParada = document.querySelector('#areaTreinamento .station.current')?.closest('.route-card');
+      if (moduloDaProximaParada) moduloDaProximaParada.classList.add('module-current');
       if (aulaParaAbrir) abrirAula(aulaParaAbrir, silencioso);
       else {
         restaurandoRota = false;
