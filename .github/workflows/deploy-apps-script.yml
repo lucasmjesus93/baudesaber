@@ -59,9 +59,18 @@ jobs:
             --deploymentId "$DEPLOYMENT_ID" \
             --description "$DEPLOY_DESCRIPTION"
 
-          DEPLOYMENTS="$(clasp list-deployments)"
-          echo "$DEPLOYMENTS"
-          if ! printf '%s\n' "$DEPLOYMENTS" | grep -F "$DEPLOYMENT_ID" | grep -F "$VERSION" >/dev/null; then
-            echo "::error::A implantação existente não confirmou a versão $VERSION."
+          CONFIRMADO="false"
+          for TENTATIVA in 1 2 3 4 5; do
+            DEPLOYMENTS="$(clasp list-deployments)"
+            echo "$DEPLOYMENTS"
+            if printf '%s\n' "$DEPLOYMENTS" | grep -F "$DEPLOYMENT_ID" | grep -F "$VERSION" >/dev/null; then
+              CONFIRMADO="true"
+              break
+            fi
+            echo "Aguardando a atualização da lista de implantações ($TENTATIVA/5)..."
+            sleep 4
+          done
+          if [ "$CONFIRMADO" != "true" ]; then
+            echo "::error::A implantação foi solicitada, mas a lista não confirmou a versão $VERSION após as tentativas."
             exit 1
           fi
