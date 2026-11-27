@@ -88,7 +88,32 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
 <div id="adminTreinamentos"><div class="card"><h3 id="tituloFormTreinamento">Criar novo destino</h3><input type="hidden" id="treinamentoEditId"><label for="tituloTreinamento">Nome do treinamento</label><input id="tituloTreinamento" maxlength="150" placeholder="Ex.: Integração Institucional"><label for="descricaoTreinamento">Descrição</label><textarea id="descricaoTreinamento" maxlength="2000" placeholder="Conte o que será descoberto nesta jornada"></textarea><label for="categoriaTreinamento">Categoria</label><input id="categoriaTreinamento" placeholder="Ex.: Integração, Segurança, Liderança"><div class="actions"><button class="primary" onclick="salvarTreinamento()">Salvar destino</button><button class="secondary" onclick="limparFormTreinamento()">Cancelar</button></div><div class="mensagem" id="msgTreinamento"></div></div><div class="section-heading"><h3>Destinos cadastrados</h3></div><div id="listaAdminTreinamentos"></div></div>
 <div id="adminConteudos" class="hidden"><div class="card"><h3>Gerenciar estações e aulas</h3><label for="seletorTreinamentoAulas">Selecione um treinamento</label><select id="seletorTreinamentoAulas" onchange="carregarAulasAdmin()"><option value="">Selecione</option></select><div id="listaAulasAdmin"></div></div></div>
 <div id="adminUsuarios" class="hidden"><div class="card"><h3 id="tituloFormUsuario">Cadastrar participante</h3><input type="hidden" id="usuarioEditId"><label for="nomeUsuario">Nome</label><input id="nomeUsuario" placeholder="Nome completo"><label for="emailUsuario">E-mail Google</label><input id="emailUsuario" type="email" placeholder="email@exemplo.com"><label for="perfilUsuario">Perfil</label><select id="perfilUsuario"><option value="ALUNO">Aluno</option><option value="TREINADOR">Treinador</option><option value="ADMIN">Administrador</option></select><div class="actions"><button class="primary" onclick="salvarUsuario()">Salvar participante</button><button class="secondary" onclick="limparFormUsuario()">Cancelar</button></div><div class="mensagem" id="msgUsuario"></div></div><h3>Participantes cadastrados</h3><div id="listaUsuarios"></div></div>
-<div id="adminImportacao" class="hidden"><div class="card"><h3>Importar uma nova jornada</h3><p class="muted">Selecione o destino e carregue o arquivo JSON. Você poderá validar e conferir a prévia antes de importar.</p><label for="treinamentoImportacao">Treinamento</label><select id="treinamentoImportacao"><option value="">Selecione um treinamento</option></select><label for="arquivoJSON">Arquivo JSON</label><input type="file" id="arquivoJSON" accept=".json,application/json"><div class="actions"><button class="secondary" onclick="validarArquivo()">Validar e visualizar</button><button class="primary" id="btnImportar" onclick="confirmarImportacao()" disabled>Importar conteúdo</button></div><div class="mensagem" id="msgImportacao"></div><div id="previaJSON"></div></div></div>
+<div id="adminImportacao" class="hidden">
+  <div class="card">
+    <h3>1. Preparar conteúdo com IA</h3>
+    <p class="muted">Escolha o treinamento e informe somente o tema. O Baú de Saber monta um prompt pedagógico padronizado para você usar no ChatGPT ou em outra IA.</p>
+    <label for="treinamentoImportacao">Treinamento de destino</label>
+    <select id="treinamentoImportacao"><option value="">Selecione um treinamento</option></select>
+    <label for="temaConteudo">Tema que deseja ensinar</label>
+    <input id="temaConteudo" maxlength="180" placeholder="Ex.: Comunicação não violenta no ambiente de trabalho">
+    <div class="actions"><button class="primary" onclick="gerarPromptPedagogico()">Gerar prompt pedagógico</button></div>
+    <div id="areaPromptPedagogico" class="hidden">
+      <label for="promptPedagogico">Prompt pronto para copiar</label>
+      <textarea id="promptPedagogico" rows="12" readonly></textarea>
+      <div class="actions"><button class="secondary" onclick="copiarPromptPedagogico()">Copiar prompt</button></div>
+      <div class="mensagem" id="msgPromptPedagogico"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>2. Validar e importar a jornada</h3>
+    <p class="muted">Depois que a IA gerar o conteúdo, salve a resposta como arquivo JSON. Faça a validação e confira a prévia antes de importar. O conteúdo será acrescentado ao treinamento selecionado.</p>
+    <label for="arquivoJSON">Arquivo JSON gerado pela IA</label>
+    <input type="file" id="arquivoJSON" accept=".json,application/json">
+    <div class="actions"><button class="secondary" onclick="validarArquivo()">Validar e visualizar</button><button class="primary" id="btnImportar" onclick="confirmarImportacao()" disabled>Importar conteúdo</button></div>
+    <div class="mensagem" id="msgImportacao"></div>
+    <div id="previaJSON"></div>
+  </div>
+</div>
 </section></main></div>
 <script>
   let contexto = null;
@@ -737,6 +762,112 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
       alert(r.mensagem);
       carregarUsuarios();
     });
+  }
+
+  /* GERAÇÃO DO PROMPT PEDAGÓGICO */
+
+  function gerarPromptPedagogico() {
+    const treinamentoId = document.getElementById('treinamentoImportacao').value;
+    const tema = document.getElementById('temaConteudo').value.trim();
+    const seletor = document.getElementById('treinamentoImportacao');
+    const treinamentoNome = seletor.options[seletor.selectedIndex]
+      ? seletor.options[seletor.selectedIndex].text
+      : '';
+
+    if (!treinamentoId) {
+      alert('Selecione o treinamento de destino.');
+      return;
+    }
+    if (!tema) {
+      alert('Informe o tema que deseja ensinar.');
+      document.getElementById('temaConteudo').focus();
+      return;
+    }
+
+    const descricao = (window.treinamentosImportacao || [])
+      .find(t => t.id === treinamentoId)?.descricao || '';
+
+    const exemplo = {
+      schemaVersion: 1,
+      modules: [{
+        title: "Título do módulo",
+        lessons: [{
+          title: "Título da aula",
+          objectives: ["Objetivo de aprendizagem observável"],
+          introduction: "Texto introdutório que contextualiza o assunto.",
+          sections: [
+            { heading: "Título da seção", body: "Explicação completa, clara e didática." }
+          ],
+          examples: ["Exemplo prático contextualizado"],
+          activity: { description: "Atividade prática para aplicar o conhecimento." },
+          summary: "Síntese dos principais aprendizados.",
+          assessment: {
+            questions: [{
+              question: "Enunciado da questão",
+              options: ["Alternativa A", "Alternativa B", "Alternativa C", "Alternativa D"],
+              correctAnswer: 0,
+              explanation: "Explicação de por que a alternativa correta é a resposta."
+            }]
+          }
+        }]
+      }]
+    };
+
+    const prompt = [
+      'Você é um designer instrucional experiente e especialista em aprendizagem de adultos e educação clara, inclusiva e prática.',
+      '',
+      'Crie um conteúdo educacional completo para a plataforma Baú de Saber, seguindo rigorosamente as orientações e o formato JSON abaixo.',
+      '',
+      'CONTEXTO DO TREINAMENTO',
+      'Nome: ' + treinamentoNome,
+      'Descrição: ' + (descricao || 'Não informada. Considere o nome do treinamento e o tema.'),
+      'Tema solicitado: ' + tema,
+      '',
+      'ORIENTAÇÕES PEDAGÓGICAS',
+      '1. Desenvolva o tema com profundidade adequada, progressão lógica e linguagem acessível em português do Brasil.',
+      '2. Não invente leis, normas, dados, pesquisas, estatísticas ou referências. Quando mencionar informações técnicas ou normativas, seja preciso e sinalize limites ou necessidade de atualização.',
+      '3. Organize o conteúdo em módulos e aulas com títulos objetivos. Defina a quantidade necessária para ensinar o tema sem fragmentar excessivamente nem deixar lacunas importantes.',
+      '4. Cada aula deve ter objetivos de aprendizagem claros e verificáveis, introdução contextualizada, seções explicativas substanciais, exemplos práticos, atividade de aplicação, resumo e avaliação.',
+      '5. Explique conceitos e termos técnicos na primeira ocorrência. Use situações concretas, exemplos variados e orientações aplicáveis.',
+      '6. Evite repetição entre aulas, textos genéricos, perguntas triviais e conteúdo superficial. Garanta coerência entre objetivos, explicações, atividade e avaliação.',
+      '7. Cada aula deve conter de 3 a 5 questões de múltipla escolha, com 4 alternativas cada, apenas uma resposta correta e explicação didática da resposta.',
+      '8. O campo correctAnswer deve ser o índice numérico da alternativa correta, começando em zero: 0 para a primeira, 1 para a segunda, e assim por diante.',
+      '9. Não inclua HTML, Markdown, comentários, cercas de código ou texto antes/depois do JSON.',
+      '10. Produza um único objeto JSON válido, sem vírgulas finais, compatível com schemaVersion 1.',
+      '',
+      'FORMATO OBRIGATÓRIO',
+      JSON.stringify(exemplo, null, 2),
+      '',
+      'REGRAS FINAIS',
+      '- A raiz deve conter exatamente a propriedade schemaVersion com valor 1 e a propriedade modules como uma lista.',
+      '- Cada módulo deve conter title e lessons.',
+      '- Cada aula deve conter title, objectives (lista), introduction, sections (lista de objetos heading/body), activity, summary e assessment.questions.',
+      '- examples é opcional, mas recomendado.',
+      '- Em activity, use um objeto com a propriedade description.',
+      '- Em assessment.questions, cada questão deve conter question, options, correctAnswer e explanation.',
+      '- Responda somente com o JSON final completo, pronto para ser salvo em arquivo .json e importado no Baú de Saber.'
+    ].join('\n');
+
+    document.getElementById('promptPedagogico').value = prompt;
+    document.getElementById('areaPromptPedagogico').classList.remove('hidden');
+    mostrarMensagem('msgPromptPedagogico', 'Prompt preparado. Copie e cole em uma IA para gerar o conteúdo.', 'ok');
+    document.getElementById('areaPromptPedagogico').scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  function copiarPromptPedagogico() {
+    const campo = document.getElementById('promptPedagogico');
+    campo.focus();
+    campo.select();
+    campo.setSelectionRange(0, campo.value.length);
+
+    try {
+      const copiado = document.execCommand('copy');
+      mostrarMensagem('msgPromptPedagogico',
+        copiado ? 'Prompt copiado. Agora cole na IA que deseja utilizar.' : 'Selecione o texto e copie usando Ctrl+C.',
+        copiado ? 'ok' : 'erro');
+    } catch (e) {
+      mostrarMensagem('msgPromptPedagogico', 'Selecione o texto e copie usando Ctrl+C.', 'erro');
+    }
   }
 
   /* IMPORTAÇÃO JSON */
