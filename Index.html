@@ -244,6 +244,29 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* CORREÇÃO DE SOBREPOSIÇÃO E ÁREAS DE ROLAGEM */
+@media(max-width:800px){
+  /* O menu permanece rolável na horizontal, mas deixa de flutuar sobre o conteúdo. */
+  aside{
+    position:relative;
+    top:auto;
+    z-index:auto;
+    width:100%;
+    max-width:100%;
+    overflow-x:auto;
+    overflow-y:hidden;
+    overscroll-behavior-x:contain;
+  }
+}
+html,body{max-width:100%;overflow-x:hidden}
+.layout,main,.view{min-width:0}
+input,textarea,select{min-width:0;max-width:100%}
+.actions{position:relative;display:flex;flex-wrap:wrap;align-items:center}
+.actions>button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.workspace-panel,.lesson-reader,.card,.item{scroll-margin-block:16px}
+img,svg,video,iframe{max-width:100%}
+
 </style>
 </head>
 
