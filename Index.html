@@ -91,6 +91,13 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
 .progress-route-module .station-copy strong{font-size:11px}
 @media(max-width:600px){.progress-route-map{grid-template-columns:1fr}.progress-route-percent{font-size:19px}}
 
+/* IMPORTAÇÃO JSON — ARQUIVO OU COLAGEM DIRETA */
+.json-input-options{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:20px;align-items:stretch;margin:18px 0}
+.json-input-options>div{min-width:0}
+.json-input-options textarea{min-height:230px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;line-height:1.55;white-space:pre;overflow:auto}
+.json-divider{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;font-weight:850}
+@media(max-width:700px){.json-input-options{grid-template-columns:1fr;gap:10px}.json-divider{padding:2px}.json-input-options textarea{min-height:190px;font-size:12px}}
+ 
 /* NAVEGACAO E DESCOBERTA */
 .catalog-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 16px}
 .catalog-tools input{flex:1;min-width:min(100%,260px);max-width:520px;margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;font:inherit;font-size:14px}
@@ -328,10 +335,21 @@ img,svg,video,iframe{max-width:100%}
   </div>
   <div class="card">
     <h3>2. Validar e importar a jornada</h3>
-    <p class="muted">Depois que a IA gerar o conteúdo, salve a resposta como arquivo JSON. Faça a validação e confira a prévia antes de importar. O conteúdo será acrescentado ao treinamento selecionado.</p>
-    <label for="arquivoJSON">Arquivo JSON gerado pela IA</label>
-    <input type="file" id="arquivoJSON" accept=".json,application/json">
-    <div class="actions"><button class="secondary" onclick="validarArquivo()">Validar e visualizar</button><button class="primary" id="btnImportar" onclick="confirmarImportacao()" disabled>Importar conteúdo</button></div>
+    <p class="muted">Escolha como deseja inserir o conteúdo gerado pela IA. Você pode enviar um arquivo JSON ou colar o código diretamente aqui. Nos dois casos, a plataforma valida e mostra uma prévia antes da importação.</p>
+    <div class="json-input-options">
+      <div>
+        <label for="arquivoJSON">Opção 1 — Enviar arquivo JSON</label>
+        <input type="file" id="arquivoJSON" accept=".json,application/json">
+        <div class="actions"><button class="secondary" onclick="validarArquivo()">Validar arquivo</button></div>
+      </div>
+      <div class="json-divider"><span>OU</span></div>
+      <div>
+        <label for="codigoJSON">Opção 2 — Colar código JSON</label>
+        <textarea id="codigoJSON" rows="12" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='Cole aqui o JSON completo gerado pela IA, começando por { e terminando por }'></textarea>
+        <div class="actions"><button class="secondary" onclick="validarCodigoJSON()">Validar código colado</button></div>
+      </div>
+    </div>
+    <div class="actions"><button class="primary" id="btnImportar" onclick="confirmarImportacao()" disabled>Importar conteúdo</button></div>
     <div class="mensagem" id="msgImportacao"></div>
     <div id="previaJSON"></div>
   </div>
@@ -1302,64 +1320,96 @@ img,svg,video,iframe{max-width:100%}
     }
   }
 
-  /* IMPORTAÇÃO JSON */
+  /* IMPORTAÇÃO JSON — ARQUIVO OU COLAGEM DIRETA */
 
-  function validarArquivo() {
-    const arquivo = document.getElementById('arquivoJSON').files[0];
+  function prepararValidacaoJSON(texto, origem) {
     const treinamento = document.getElementById('treinamentoImportacao').value;
-
     if (!treinamento) {
-      mostrarMensagem('msgImportacao', 'Selecione um treinamento.', 'erro');
+      mostrarMensagem('msgImportacao', 'Selecione um treinamento de destino.', 'erro');
       return;
     }
 
+    texto = String(texto || '').trim();
+    if (!texto) {
+      mostrarMensagem('msgImportacao',
+        origem === 'arquivo' ? 'O arquivo está vazio.' : 'Cole o código JSON antes de validar.',
+        'erro');
+      return;
+    }
+
+    if (new Blob([texto]).size > 500000) {
+      mostrarMensagem('msgImportacao', 'O conteúdo ultrapassa o limite de 500 KB.', 'erro');
+      return;
+    }
+
+    textoJSON = texto;
+    jsonValidado = null;
+    document.getElementById('btnImportar').disabled = true;
+    document.getElementById('previaJSON').innerHTML = '';
+    mostrarMensagem('msgImportacao', 'Validando conteúdo...', 'ok');
+
+    servidor('validarConteudoJSON', [textoJSON], function(r) {
+      jsonValidado = r;
+      document.getElementById('btnImportar').disabled = false;
+
+      let html = `
+        <div class="card">
+          <h3>Prévia do conteúdo</h3>
+          <p>${r.totalModulos} módulo(s) · ${r.totalAulas} aula(s)</p>
+      `;
+
+      r.modulos.forEach(m => {
+        html += `<h4>${escapar(m.titulo)}</h4><ul>` +
+          m.aulas.map(a => `<li>${escapar(a)}</li>`).join('') +
+          '</ul>';
+      });
+
+      html += '</div>';
+      document.getElementById('previaJSON').innerHTML = html;
+      mostrarMensagem('msgImportacao',
+        (origem === 'arquivo' ? 'Arquivo' : 'Código colado') +
+        ' validado. Confira a prévia antes de importar.', 'ok');
+      document.getElementById('previaJSON').scrollIntoView({behavior:'smooth', block:'nearest'});
+    }, function(err) {
+      jsonValidado = null;
+      textoJSON = '';
+      document.getElementById('btnImportar').disabled = true;
+      document.getElementById('previaJSON').innerHTML = '';
+      mostrarMensagem('msgImportacao', err.message || 'Não foi possível validar o JSON.', 'erro');
+    });
+  }
+
+  function validarArquivo() {
+    const arquivo = document.getElementById('arquivoJSON').files[0];
     if (!arquivo) {
       mostrarMensagem('msgImportacao', 'Selecione um arquivo JSON.', 'erro');
       return;
     }
-
     if (arquivo.size > 500000) {
       mostrarMensagem('msgImportacao', 'O arquivo ultrapassa 500 KB.', 'erro');
       return;
     }
 
     const leitor = new FileReader();
-
     leitor.onload = function(e) {
-      textoJSON = e.target.result;
-
-      servidor('validarConteudoJSON', [textoJSON], function(r) {
-        jsonValidado = r;
-        document.getElementById('btnImportar').disabled = false;
-
-        let html = `
-          <div class="card">
-            <h3>Prévia do conteúdo</h3>
-            <p>${r.totalModulos} módulo(s) · ${r.totalAulas} aula(s)</p>
-        `;
-
-        r.modulos.forEach(m => {
-          html += `<h4>${escapar(m.titulo)}</h4><ul>` +
-            m.aulas.map(a => `<li>${escapar(a)}</li>`).join('') +
-            '</ul>';
-        });
-
-        html += '</div>';
-        document.getElementById('previaJSON').innerHTML = html;
-
-        mostrarMensagem('msgImportacao', 'Arquivo validado. Confira a prévia antes de importar.', 'ok');
-      }, function(err) {
-        jsonValidado = null;
-        document.getElementById('btnImportar').disabled = true;
-        mostrarMensagem('msgImportacao', err.message, 'erro');
-      });
+      prepararValidacaoJSON(e.target.result, 'arquivo');
     };
-
     leitor.onerror = function() {
       mostrarMensagem('msgImportacao', 'Não foi possível ler o arquivo.', 'erro');
     };
-
     leitor.readAsText(arquivo, 'UTF-8');
+  }
+
+  function validarCodigoJSON() {
+    const texto = document.getElementById('codigoJSON').value;
+    prepararValidacaoJSON(texto, 'colado');
+  }
+
+  function invalidarValidacaoJSON() {
+    jsonValidado = null;
+    textoJSON = '';
+    document.getElementById('btnImportar').disabled = true;
+    document.getElementById('previaJSON').innerHTML = '';
   }
 
   function confirmarImportacao() {
@@ -1378,6 +1428,7 @@ img,svg,video,iframe{max-width:100%}
     servidor('importarConteudoJSON', [treinamento, textoJSON], function(r) {
       mostrarMensagem('msgImportacao', r.mensagem, 'ok');
       document.getElementById('arquivoJSON').value = '';
+      document.getElementById('codigoJSON').value = '';
       document.getElementById('previaJSON').innerHTML = '';
       document.getElementById('btnImportar').disabled = true;
       jsonValidado = null;
@@ -1411,7 +1462,13 @@ img,svg,video,iframe{max-width:100%}
       .replace(/\r/g, ' ');
   }
 
-  document.addEventListener('DOMContentLoaded', iniciar);
+  document.addEventListener('DOMContentLoaded', function() {
+    const codigoJSON = document.getElementById('codigoJSON');
+    const arquivoJSON = document.getElementById('arquivoJSON');
+    if (codigoJSON) codigoJSON.addEventListener('input', invalidarValidacaoJSON);
+    if (arquivoJSON) arquivoJSON.addEventListener('change', invalidarValidacaoJSON);
+    iniciar();
+  });
 </script>
 </body>
 </html>
