@@ -47,4 +47,17 @@ jobs:
             exit 1
           fi
 
-          clasp redeploy "AKfycbzpAAvr2prsS15yZwxjZTr-5o-AbH3_z1AvW2ePVMQ-zOy7KFzHz5JbPWhP4QNKI4gUEg" "$VERSION" "GitHub ${GITHUB_SHA:0:7}"
+          DEPLOYMENT_ID="AKfycbzpAAvr2prsS15yZwxjZTr-5o-AbH3_z1AvW2ePVMQ-zOy7KFzHz5JbPWhP4QNKI4gUEg"
+          DEPLOY_DESCRIPTION="GitHub ${GITHUB_SHA:0:7}"
+
+          clasp create-deployment \
+            --versionNumber "$VERSION" \
+            --deploymentId "$DEPLOYMENT_ID" \
+            --description "$DEPLOY_DESCRIPTION"
+
+          DEPLOYMENTS="$(clasp list-deployments)"
+          echo "$DEPLOYMENTS"
+          if ! printf '%s\n' "$DEPLOYMENTS" | grep -F "$DEPLOYMENT_ID" | grep -F "$VERSION" >/dev/null; then
+            echo "::error::A implantação existente não confirmou a versão $VERSION."
+            exit 1
+          fi
