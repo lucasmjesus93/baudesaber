@@ -264,6 +264,7 @@ function cadastrarAdministradorMaster() {
 ===================================================== */
 
 function listarTreinamentos(token) {
+  obterUsuarioAtual_(token);
   const abaT = obterAba_('Treinamentos');
   const abaA = obterAba_('Aulas');
 
@@ -454,6 +455,7 @@ function duplicarTreinamento(id, token) {
 ===================================================== */
 
 function obterTreinamentoParaAluno(treinamentoId, token) {
+  obterUsuarioAtual_(token);
   if (!treinamentoId) throw new Error('Treinamento não informado.');
 
   const abaT = obterAba_('Treinamentos');
@@ -511,6 +513,7 @@ function obterTreinamentoParaAluno(treinamentoId, token) {
 }
 
 function obterConteudoAula(treinamentoId, aulaId, token) {
+  obterUsuarioAtual_(token);
   const aba = obterAba_('Aulas');
   const dados = aba.getDataRange().getValues();
 
