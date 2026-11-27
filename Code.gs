@@ -11,14 +11,14 @@ function autorizarEnvioDeEmails() {
 
 function solicitarCodigoAcesso(emailInformado) {
   const email=String(emailInformado||'').trim().toLowerCase();
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error('Informe um endereço de e-mail válido.');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Informe um endereço de e-mail válido.');
   const cache=CacheService.getScriptCache(), chave=chaveEmailAcesso_(email);
   const resposta={sucesso:true,mensagem:'Se houver um cadastro ativo com esse e-mail, enviaremos um código de acesso.'};
   if(cache.get('BAU_OTP_RATE_'+chave)) return resposta;
   cache.put('BAU_OTP_RATE_'+chave,'1',60);
   const registro=obterAba_('Usuários').getDataRange().getValues().slice(1).find(l=>String(l[2]||'').trim().toLowerCase()===email&&valorAtivo_(l[4]));
   if(!registro) return resposta;
-  const aleatorio=Utilities.getUuid().replace(/\\D/g,'').slice(0,8);
+  const aleatorio=Utilities.getUuid().replace(/\D/g,'').slice(0,8);
   const codigo=String((Number(aleatorio)%900000)+100000);
   const hash=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,email+':'+codigo,Utilities.Charset.UTF_8);
   cache.put('BAU_OTP_'+chave,Utilities.base64EncodeWebSafe(hash),600);
@@ -29,7 +29,7 @@ function solicitarCodigoAcesso(emailInformado) {
 }
 function validarCodigoAcesso(emailInformado,codigoInformado) {
   const email=String(emailInformado||'').trim().toLowerCase(),codigo=String(codigoInformado||'').trim();
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||!/^\\d{6}$/.test(codigo)) throw new Error('E-mail ou código inválido.');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!/^\d{6}$/.test(codigo)) throw new Error('E-mail ou código inválido.');
   const cache=CacheService.getScriptCache(),chave=chaveEmailAcesso_(email),guardado=cache.get('BAU_OTP_'+chave);
   if(!guardado) throw new Error('Código expirado ou inexistente. Solicite um novo código.');
   const tentativas=Number(cache.get('BAU_OTP_TRIES_'+chave)||0);
