@@ -29,11 +29,12 @@ jobs:
           CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
         run: |
           if [ -z "$CLASPRC_JSON" ]; then
-            echo "Configuração pendente: adicione o secret CLASPRC_JSON no GitHub."
-            exit 0
+            echo "::error::Secret CLASPRC_JSON não configurado. Cadastre-o em Settings > Secrets and variables > Actions."
+            exit 1
           fi
 
           printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
+          node -e "JSON.parse(require('fs').readFileSync(process.env.HOME+'/.clasprc.json','utf8'))"
 
           clasp push --force
 
