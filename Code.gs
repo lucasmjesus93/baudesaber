@@ -8,9 +8,29 @@ const PROPRIEDADE_PLANILHA = 'BAU_DE_SABER_PLANILHA_ID';
 ===================================================== */
 
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index')
+  const template = HtmlService.createTemplateFromFile('Index');
+  template.tomTicoImage = obterImagemTomTico_();
+
+  return template.evaluate()
     .setTitle(NOME_SISTEMA)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function obterImagemTomTico_() {
+  const cache = CacheService.getScriptCache();
+  const chave = 'TOM_TICO_HERO_BASE64_V1';
+  const armazenada = cache.get(chave);
+  if (armazenada) return armazenada;
+
+  const url = 'https://raw.githubusercontent.com/lucasmjesus93/baudesaber/main/assets/tom-tico-hero.jpg';
+  const resposta = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+  if (resposta.getResponseCode() !== 200) {
+    throw new Error('Não foi possível carregar a ilustração de Tom e Tico.');
+  }
+
+  const base64 = Utilities.base64Encode(resposta.getBlob().getBytes());
+  cache.put(chave, base64, 21600);
+  return base64;
 }
 
 function obterPlanilha_() {
