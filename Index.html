@@ -165,6 +165,11 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
 
     servidor('obterTreinamentoParaAluno', [id], function(t) {
       treinamentoAtual = t;
+      const concluidas = new Set(t.aulasConcluidas || []);
+      const totalConcluidas = concluidas.size;
+      const percentual = t.totalAulas
+        ? Math.round(totalConcluidas / t.totalAulas * 100) : 0;
+      let proximaEstacaoDefinida = false;
 
       let html = `
         <div class="card">
@@ -172,18 +177,37 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
           <div class="eyebrow" style="margin-top:18px">Linha de aprendizagem</div>
           <h2>${escapar(t.titulo)}</h2>
           <p class="subtitulo">${escapar(t.descricao)}</p>
-          <div class="metro-intro"><span class="tag">${t.totalAulas} estações nesta jornada</span><div class="metro-key"><span><i class="key-dot"></i> Próxima parada</span><span><i class="key-dot current"></i> Em exploração</span><span><i class="key-dot done"></i> Conquistada nesta sessão</span></div></div>
+          <div class="metro-intro">
+            <span class="tag">${t.totalAulas} estações nesta jornada</span>
+            <div class="metro-key"><span><i class="key-dot"></i> Disponível</span><span><i class="key-dot current"></i> Próxima parada</span><span><i class="key-dot done"></i> Concluída</span></div>
+          </div>
+          <div class="linha" style="margin-top:18px">
+            <strong id="progressoTreinamentoTexto">${totalConcluidas} de ${t.totalAulas} estações conquistadas</strong>
+            <strong id="progressoTreinamentoPercentual">${percentual}%</strong>
+          </div>
+          <div class="progress-bg"><div class="progress-fill" id="progressoTreinamentoBarra" style="width:${percentual}%"></div></div>
         </div>`;
       const coresLinha = ['#315d9b','#27845c','#c58d27','#8a5aa6','#c05b45'];
       t.modulos.forEach((m, indice) => {
         const cor = coresLinha[indice % coresLinha.length];
+        const concluidasModulo = m.aulas.filter(a => concluidas.has(String(a.id))).length;
+        const percentualModulo = m.aulas.length
+          ? Math.round(concluidasModulo / m.aulas.length * 100) : 0;
         html += `
           <div class="route-card">
-            <div class="route-title"><span class="route-line-badge" style="background:${cor}">${indice+1}</span><div><span class="eyebrow">Linha ${indice+1}</span><h3 style="margin:0">${escapar(m.titulo)}</h3></div></div>
+            <div class="route-title"><span class="route-line-badge" style="background:${cor}">${indice+1}</span><div style="flex:1"><span class="eyebrow">Linha ${indice+1}</span><h3 style="margin:0">${escapar(m.titulo)}</h3><small class="muted">${concluidasModulo} de ${m.aulas.length} estações · ${percentualModulo}%</small></div></div>
+            <div class="progress-bg"><div class="progress-fill" style="width:${percentualModulo}%"></div></div>
             <div class="route-stations" style="--route-color:${cor}">
-              ${m.aulas.map((a,pos)=>`
-                <button class="station" data-aula-id="${escapar(a.id)}" onclick="abrirAula('${escaparJS(a.id)}')"><span class="station-node"></span><span class="station-copy"><strong>${escapar(a.titulo)}</strong><small>Estação ${pos+1} · Embarque nesta aula</small></span></button>
-              `).join('')}
+              ${m.aulas.map((a,pos)=>{
+                const feita = concluidas.has(String(a.id));
+                const proxima = !feita && !proximaEstacaoDefinida;
+                if (proxima) proximaEstacaoDefinida = true;
+                const classe = feita ? 'concluida' : (proxima ? 'current' : '');
+                const estado = feita ? 'Estação conquistada' : (proxima ? 'Próxima parada' : 'Disponível para explorar');
+                return `
+                  <button class="station ${classe}" data-aula-id="${escapar(a.id)}" onclick="abrirAula('${escaparJS(a.id)}')"><span class="station-node"></span><span class="station-copy"><strong>${escapar(a.titulo)}</strong><small>Estação ${pos+1} · ${estado}</small></span></button>
+                `;
+              }).join('')}
             </div>
           </div>`;
       });
@@ -321,8 +345,36 @@ main{padding:clamp(20px,3.5vw,46px);max-width:1500px;width:100%;margin:auto}.vie
       [treinamentoAtual.id, aulaAtual.id],
       function(r) {
         mostrarMensagem('msgConclusao', r.mensagem, 'ok');
-        const estacao = Array.from(document.querySelectorAll('.station')).find(el => el.dataset.aulaId === String(aulaAtual.id));
-        if (estacao) { estacao.classList.remove('current'); estacao.classList.add('concluida'); }
+        if (!Array.isArray(treinamentoAtual.aulasConcluidas)) {
+          treinamentoAtual.aulasConcluidas = [];
+        }
+        if (!treinamentoAtual.aulasConcluidas.includes(String(aulaAtual.id))) {
+          treinamentoAtual.aulasConcluidas.push(String(aulaAtual.id));
+        }
+
+        const estacao = Array.from(document.querySelectorAll('.station'))
+          .find(el => el.dataset.aulaId === String(aulaAtual.id));
+        if (estacao) {
+          estacao.classList.remove('current');
+          estacao.classList.add('concluida');
+          const legenda = estacao.querySelector('small');
+          if (legenda) legenda.textContent = legenda.textContent.replace(
+            /Próxima parada|Disponível para explorar/, 'Estação conquistada'
+          );
+        }
+
+        const total = treinamentoAtual.totalAulas || 0;
+        const feitas = treinamentoAtual.aulasConcluidas.length;
+        const percentual = total ? Math.round(feitas / total * 100) : 0;
+        const textoProgresso = document.getElementById('progressoTreinamentoTexto');
+        const percentualProgresso = document.getElementById('progressoTreinamentoPercentual');
+        const barraProgresso = document.getElementById('progressoTreinamentoBarra');
+        if (textoProgresso) textoProgresso.textContent = feitas + ' de ' + total + ' estações conquistadas';
+        if (percentualProgresso) percentualProgresso.textContent = percentual + '%';
+        if (barraProgresso) barraProgresso.style.width = percentual + '%';
+
+        const proxima = document.querySelector('.station:not(.concluida)');
+        if (proxima && !document.querySelector('.station.current')) proxima.classList.add('current');
         carregarProgresso();
       }
     );
