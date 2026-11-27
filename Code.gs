@@ -5,6 +5,10 @@ function chaveEmailAcesso_(email) {
   const bytes=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(email).toLowerCase(),Utilities.Charset.UTF_8);
   return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/g,'');
 }
+function autorizarEnvioDeEmails() {
+  return 'Autorização de envio de e-mails verificada. Cota diária disponível: ' + MailApp.getRemainingDailyQuota();
+}
+
 function solicitarCodigoAcesso(emailInformado) {
   const email=String(emailInformado||'').trim().toLowerCase();
   if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error('Informe um endereço de e-mail válido.');
@@ -14,7 +18,8 @@ function solicitarCodigoAcesso(emailInformado) {
   cache.put('BAU_OTP_RATE_'+chave,'1',60);
   const registro=obterAba_('Usuários').getDataRange().getValues().slice(1).find(l=>String(l[2]||'').trim().toLowerCase()===email&&valorAtivo_(l[4]));
   if(!registro) return resposta;
-  const codigo=String(Math.floor(100000+Math.random()*900000));
+  const aleatorio=Utilities.getUuid().replace(/\\D/g,'').slice(0,8);
+  const codigo=String((Number(aleatorio)%900000)+100000);
   const hash=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,email+':'+codigo,Utilities.Charset.UTF_8);
   cache.put('BAU_OTP_'+chave,Utilities.base64EncodeWebSafe(hash),600);
   cache.put('BAU_OTP_TRIES_'+chave,'0',600);
