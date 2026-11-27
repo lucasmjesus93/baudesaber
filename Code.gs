@@ -416,6 +416,17 @@ function obterTreinamentoParaAluno(treinamentoId) {
     )
     .sort((a, b) => Number(a[4] || 0) - Number(b[4] || 0));
 
+  const usuario = obterUsuarioAtual_();
+  const progresso = obterAba_('Progresso').getDataRange().getValues().slice(1);
+  const aulasConcluidas = progresso
+    .filter(p =>
+      String(p[1] || '').trim().toLowerCase() === usuario.email &&
+      String(p[2]) === String(treinamentoId) &&
+      String(p[4] || '').toUpperCase() === 'CONCLUIDA'
+    )
+    .map(p => String(p[3]));
+
+  const concluidasSet = new Set(aulasConcluidas);
   const grupos = {};
 
   aulas.forEach(a => {
@@ -428,7 +439,8 @@ function obterTreinamentoParaAluno(treinamentoId) {
     grupos[modulo].aulas.push({
       id: String(a[0]),
       titulo: String(a[2] || ''),
-      ordem: Number(a[4] || 0)
+      ordem: Number(a[4] || 0),
+      concluida: concluidasSet.has(String(a[0]))
     });
   });
 
@@ -438,6 +450,7 @@ function obterTreinamentoParaAluno(treinamentoId) {
     descricao: String(treinamento[2] || ''),
     categoria: String(treinamento[3] || 'Geral'),
     totalAulas: aulas.length,
+    aulasConcluidas: aulasConcluidas,
     modulos: Object.values(grupos)
   };
 }
