@@ -259,3 +259,77 @@ function prepararEstruturaCorporativa() {
   console.log(JSON.stringify(resultado, null, 2));
   return resultado;
 }
+
+
+/**
+ * Validação pré-migração, estritamente somente leitura.
+ * Não exibe dados pessoais e não altera nenhuma planilha.
+ */
+function executarPreValidacaoMigracao() {
+  const ss = obterPlanilha_();
+  const erros = [];
+  const avisos = [];
+  const specs = {
+    'Usuários': ['ID','Nome','Email','Perfil','Ativo','Criado em'],
+    'Treinamentos': ['ID','Título','Descrição','Categoria','Ativo','Criado por','Criado em'],
+    'Aulas': ['ID','Treinamento ID','Título','Conteúdo','Ordem','Ativo','Módulo','Versão do conteúdo','Criado em'],
+    'Progresso': ['ID','Email do aluno','Treinamento ID','Aula ID','Status','Atualizado em']
+  };
+  const legacy = {};
+  Object.keys(specs).forEach(name => {
+    const sh = ss.getSheetByName(name);
+    if (!sh) { erros.push('Aba legada ausente: ' + name); return; }
+    const values = sh.getDataRange().getValues();
+    const actual = (values[0] || []).slice(0, specs[name].length).map(v => String(v).trim());
+    if (!specs[name].every((v, i) => actual[i] === v)) erros.push('Cabeçalhos divergentes: ' + name);
+    legacy[name] = values.slice(1).filter(row => row.some(v => v !== '' && v !== null));
+  });
+  let corporativasValidas = 0;
+  Object.keys(BS_CORPORATE_TABLES_).forEach(name => {
+    const sh = ss.getSheetByName(name);
+    if (!sh) { erros.push('Aba corporativa ausente: ' + name); return; }
+    const expected = BS_CORPORATE_TABLES_[name];
+    const actual = sh.getRange(1, 1, 1, expected.length).getValues()[0].map(v => String(v).trim());
+    if (!expected.every((v, i) => actual[i] === v)) erros.push('Cabeçalhos divergentes: ' + name);
+    else corporativasValidas++;
+  });
+  if (Object.keys(legacy).length === 4) {
+    const duplicateIds = (rows, label) => {
+      const ids = rows.map(r => String(r[0] || '').trim()).filter(Boolean);
+      const dupes = ids.length - new Set(ids).size;
+      if (dupes) erros.push('IDs duplicados em ' + label + ': ' + dupes);
+      if (rows.some(r => !String(r[0] || '').trim())) avisos.push('Registros sem ID em ' + label);
+    };
+    duplicateIds(legacy['Usuários'], 'Usuários');
+    duplicateIds(legacy['Treinamentos'], 'Treinamentos');
+    duplicateIds(legacy['Aulas'], 'Aulas');
+    duplicateIds(legacy['Progresso'], 'Progresso');
+    const trainingIds = new Set(legacy['Treinamentos'].map(r => String(r[0])));
+    const lessonIds = new Set(legacy['Aulas'].map(r => String(r[0])));
+    const orphanLessons = legacy['Aulas'].filter(r => r[0] && !trainingIds.has(String(r[1]))).length;
+    const orphanProgressTraining = legacy['Progresso'].filter(r => r[0] && !trainingIds.has(String(r[2]))).length;
+    const orphanProgressLesson = legacy['Progresso'].filter(r => r[0] && !lessonIds.has(String(r[3]))).length;
+    if (orphanLessons) erros.push('Aulas sem treinamento correspondente: ' + orphanLessons);
+    if (orphanProgressTraining) erros.push('Progressos sem treinamento correspondente: ' + orphanProgressTraining);
+    if (orphanProgressLesson) erros.push('Progressos sem aula correspondente: ' + orphanProgressLesson);
+    const emails = legacy['Usuários'].map(r => String(r[2] || '').trim().toLowerCase()).filter(Boolean);
+    if (emails.length !== new Set(emails).size) avisos.push('Existem e-mails duplicados na base legada.');
+  }
+  const resumo = {
+    usuarios: (legacy['Usuários'] || []).length,
+    treinamentos: (legacy['Treinamentos'] || []).length,
+    aulas: (legacy['Aulas'] || []).length,
+    progresso: (legacy['Progresso'] || []).length,
+    abasCorporativasValidadas: corporativasValidas
+  };
+  const result = {
+    sucesso: erros.length === 0 && corporativasValidas === Object.keys(BS_CORPORATE_TABLES_).length,
+    somenteLeitura: true,
+    resumo: resumo,
+    erros: erros,
+    avisos: avisos,
+    mensagem: erros.length ? 'Há pontos a corrigir antes da migração.' : 'Estrutura e integridade básica aprovadas; nenhum dado foi alterado.'
+  };
+  console.log(JSON.stringify(result, null, 2));
+  return result;
+}
