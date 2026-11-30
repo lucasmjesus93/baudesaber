@@ -993,9 +993,9 @@ function avaliarPermissaoCorporativa_(accountId, membershipId, permissionKey, co
   if (context.teamId && !teamBelongsToCompany(context.teamId)) return deny('EQUIPE_INVALIDA');
 
   const assignments = (tables.BS_UserRoleAssignments || []).filter(a =>
-    String(a[0]) === String(membershipId) &&
-    String(a[4]).toUpperCase() === 'ACTIVE' &&
-    withinDates(a[2], a[3])
+    String(a[1]) === String(membershipId) &&
+    String(a[5]).toUpperCase() === 'ACTIVE' &&
+    withinDates(a[3], a[4])
   );
   const roles = tables.BS_Roles || [];
   const grants = tables.BS_RolePermissions || [];
@@ -1017,7 +1017,7 @@ function avaliarPermissaoCorporativa_(accountId, membershipId, permissionKey, co
   };
 
   for (const assignment of assignments) {
-    const role = rowById(roles, assignment[1]);
+    const role = rowById(roles, assignment[2]);
     if (!role || !isActive(role[5]) || String(role[1]) !== companyId) continue;
     const roleGrants = grants.filter(g =>
       String(g[1]) === String(role[0]) && String(g[2]) === String(permission[0])
@@ -1087,11 +1087,11 @@ function executarTestesMotorPermissoesCorporativas() {
     BS_Accounts: [['ACC1','P1','pessoa@exemplo.com','EMAIL_OTP','ACTIVE']],
     BS_CompanyMemberships: [['MEM1','EMP1','P1','','ACTIVE','','']],
     BS_Roles: [['ROLE1','EMP1','Gestor','','false','ACTIVE']],
-    BS_UserRoleAssignments: [['MEM1','ROLE1','','','ACTIVE']],
+    BS_UserRoleAssignments: [['ASG1','MEM1','ROLE1','','','ACTIVE','ACC1',new Date()]],
     BS_RolePermissions: [
-      ['GR1','ROLE1','PERM1','COMPANY','EMP1',false],
-      ['GR2','ROLE1','PERM2','UNIT','U1',true],
-      ['GR3','ROLE1','PERM3','SELF','',false]
+      ['GR1','ROLE1','PERM1','COMPANY','EMP1',false,new Date()],
+      ['GR2','ROLE1','PERM2','UNIT','U1',true,new Date()],
+      ['GR3','ROLE1','PERM3','SELF','',false,new Date()]
     ],
     BS_Permissions: [
       ['PERM1','company.view'],['PERM2','people.view'],['PERM3','progress.self.view']
