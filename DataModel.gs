@@ -333,3 +333,103 @@ function executarPreValidacaoMigracao() {
   console.log(JSON.stringify(result, null, 2));
   return result;
 }
+
+
+/**
+ * Plano detalhado da migração legada — somente leitura.
+ * Analisa a correspondência entre usuários, treinamentos, aulas e progresso
+ * e o modelo corporativo. Não grava, altera ou exclui qualquer dado.
+ */
+function executarPlanoMigracaoLegada() {
+  const ss = obterPlanilha_();
+  const ler = nome => ss.getSheetByName(nome).getDataRange().getValues().slice(1)
+    .filter(linha => linha.some(v => v !== '' && v !== null));
+  const usuarios = ler('Usuários');
+  const treinamentos = ler('Treinamentos');
+  const aulas = ler('Aulas');
+  const progresso = ler('Progresso');
+
+  const porPerfil = {};
+  const emails = new Map();
+  usuarios.forEach(u => {
+    const perfil = String(u[3] || 'ALUNO').trim().toUpperCase();
+    porPerfil[perfil] = (porPerfil[perfil] || 0) + 1;
+    const email = String(u[2] || '').trim().toLowerCase();
+    if (email) emails.set(email, (emails.get(email) || 0) + 1);
+  });
+
+  const idsTreinamentos = new Set(treinamentos.map(t => String(t[0])));
+  const idsAulas = new Set(aulas.map(a => String(a[0])));
+  const nomesModulos = new Map();
+  const aulasSemJson = [];
+  let jsonValido = 0;
+  let jsonInvalido = 0;
+  aulas.forEach(a => {
+    const chave = String(a[1]) + '::' + String(a[6] || 'Conteúdo geral').trim();
+    nomesModulos.set(chave, true);
+    const conteudo = String(a[3] || '').trim();
+    if (!conteudo) aulasSemJson.push(String(a[0]));
+    else {
+      try { JSON.parse(conteudo); jsonValido++; }
+      catch (e) { jsonInvalido++; }
+    }
+  });
+
+  const emailsCadastrados = new Set(usuarios.map(u =>
+    String(u[2] || '').trim().toLowerCase()).filter(Boolean));
+  const emailsSemCadastro = new Set();
+  const statusProgresso = {};
+  let progressoSemAula = 0;
+  let progressoSemTreinamento = 0;
+  progresso.forEach(p => {
+    const email = String(p[1] || '').trim().toLowerCase();
+    if (email && !emailsCadastrados.has(email)) emailsSemCadastro.add(email);
+    const status = String(p[4] || 'SEM_STATUS').trim().toUpperCase();
+    statusProgresso[status] = (statusProgresso[status] || 0) + 1;
+    if (!idsAulas.has(String(p[3]))) progressoSemAula++;
+    if (!idsTreinamentos.has(String(p[2]))) progressoSemTreinamento++;
+  });
+
+  const resultado = {
+    sucesso: true,
+    somenteLeitura: true,
+    totais: {
+      usuarios: usuarios.length,
+      usuariosAtivos: usuarios.filter(u => valorAtivo_(u[4])).length,
+      usuariosInativos: usuarios.filter(u => !valorAtivo_(u[4])).length,
+      perfisLegados: porPerfil,
+      emailsDuplicados: Array.from(emails.values()).filter(n => n > 1).length,
+      treinamentos: treinamentos.length,
+      treinamentosAtivos: treinamentos.filter(t => valorAtivo_(t[4])).length,
+      treinamentosInativos: treinamentos.filter(t => !valorAtivo_(t[4])).length,
+      modulosIdentificados: nomesModulos.size,
+      aulas: aulas.length,
+      aulasAtivas: aulas.filter(a => valorAtivo_(a[5])).length,
+      aulasInativas: aulas.filter(a => !valorAtivo_(a[5])).length,
+      conteudosJsonValidos: jsonValido,
+      conteudosNaoJson: jsonInvalido,
+      conteudosVazios: aulasSemJson.length,
+      registrosProgresso: progresso.length,
+      emailsDeProgressoSemUsuario: emailsSemCadastro.size,
+      progressoSemAula: progressoSemAula,
+      progressoSemTreinamento: progressoSemTreinamento,
+      statusProgresso: statusProgresso
+    },
+    mapeamentoProposto: [
+      'Usuários -> BS_Persons + BS_Accounts, preservando o ID legado.',
+      'Treinamentos -> BS_Trainings, preservando o ID legado; owner_type=PLATFORM por ausência de empresa proprietária na base antiga.',
+      'Módulos -> BS_TrainingModules, agrupados por treinamento e nome do módulo.',
+      'Aulas -> BS_Lessons, preservando o ID legado e o conteúdo original.',
+      'Perfis MASTER/ADMIN/TREINADOR/ALUNO não serão convertidos automaticamente em permissões corporativas.',
+      'Progresso ficará pendente de adaptação: a base antiga identifica pessoa por e-mail, mas o novo modelo exige vínculo de matrícula e contexto de empresa/campanha.'
+    ],
+    alertas: [
+      'Treinamentos antigos serão tratados como conteúdo da plataforma até que sua propriedade seja revisada.',
+      'Nenhuma atribuição de treinamento ou vínculo empregatício será inventado para os usuários antigos.',
+      'A migração efetiva exigirá cópia de segurança e uma rotina idempotente com conferência de contagens.'
+    ],
+    mensagem: 'Plano analisado. Nenhum dado foi alterado.'
+  };
+  console.log(JSON.stringify(resultado, null, 2));
+  return resultado;
+}
