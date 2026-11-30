@@ -806,3 +806,127 @@ function executarAuditoriaPosMigracao() {
   console.log(JSON.stringify(result, null, 2));
   return result;
 }
+
+
+/**
+ * Catálogo inicial de permissões corporativas.
+ *
+ * Cria apenas definições em BS_Permissions.
+ * Não cria empresas, papéis, concessões ou acessos.
+ * É idempotente: chaves existentes com a mesma definição são preservadas;
+ * divergências são reportadas e interrompem a operação antes de gravar.
+ */
+function prepararCatalogoPermissoesCorporativas() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) throw new Error('Outra execução está em andamento.');
+  try {
+    const ss = obterPlanilha_();
+    const sh = ss.getSheetByName('BS_Permissions');
+    if (!sh) throw new Error('A aba BS_Permissions não existe. Prepare a estrutura corporativa primeiro.');
+    const headers = BS_CORPORATE_TABLES_['BS_Permissions'];
+    const actual = sh.getRange(1, 1, 1, headers.length).getValues()[0].map(v => String(v).trim());
+    if (!headers.every((v, i) => actual[i] === v)) {
+      throw new Error('Cabeçalhos de BS_Permissions divergentes. Nenhum dado foi alterado.');
+    }
+
+    const definitions = [
+      ['company.view','Visualizar empresas','Consultar dados cadastrais das empresas.','companies'],
+      ['company.manage','Gerenciar empresas','Criar e editar dados cadastrais das empresas.','companies'],
+      ['group.manage','Gerenciar grupos corporativos','Criar e administrar grupos e vínculos entre empresas.','companies'],
+      ['people.view','Visualizar pessoas','Consultar cadastros de pessoas autorizadas.','people'],
+      ['people.manage','Gerenciar pessoas','Criar e editar cadastros centrais de pessoas e contas.','people'],
+      ['membership.manage','Gerenciar vínculos com empresas','Criar, editar, suspender e encerrar vínculos de pessoas com empresas.','people'],
+      ['organization.view','Visualizar estrutura organizacional','Consultar unidades, departamentos, filiais e equipes.','organization'],
+      ['organization.manage','Gerenciar estrutura organizacional','Criar e administrar unidades e hierarquias organizacionais.','organization'],
+      ['teams.manage','Gerenciar equipes','Criar equipes e administrar seus integrantes.','organization'],
+      ['roles.view','Visualizar funções e permissões','Consultar funções, permissões e atribuições.','access'],
+      ['roles.manage','Gerenciar funções e permissões','Criar funções e configurar permissões e escopos.','access'],
+      ['roles.assign','Atribuir funções','Conceder e revogar funções dentro dos próprios limites autorizados.','access'],
+      ['training.view','Visualizar treinamentos','Consultar treinamentos disponíveis e seus detalhes.','training'],
+      ['training.create','Criar treinamentos','Criar treinamentos de propriedade da empresa.','training'],
+      ['training.edit','Editar treinamentos','Editar treinamentos dentro dos escopos autorizados.','training'],
+      ['training.publish','Publicar treinamentos','Publicar novas versões de treinamentos.','training'],
+      ['training.archive','Arquivar treinamentos','Arquivar treinamentos da empresa.','training'],
+      ['training.share','Compartilhar treinamentos','Conceder acesso da empresa a treinamentos compartilhados pela plataforma.','training'],
+      ['training.author.manage','Gerenciar autores','Definir autores e colaboradores de treinamentos.','training'],
+      ['program.view','Visualizar programas de aprendizagem','Consultar programas e trilhas de aprendizagem.','learning'],
+      ['program.manage','Gerenciar programas de aprendizagem','Criar, editar e arquivar programas e trilhas.','learning'],
+      ['campaign.view','Visualizar campanhas de treinamento','Consultar campanhas, prazos e públicos-alvo.','distribution'],
+      ['campaign.manage','Gerenciar campanhas de treinamento','Criar e administrar campanhas de distribuição.','distribution'],
+      ['campaign.assign','Distribuir treinamentos','Atribuir treinamentos a pessoas e públicos autorizados.','distribution'],
+      ['enrollment.view','Visualizar matrículas','Consultar matrículas e situação de aprendizagem.','distribution'],
+      ['enrollment.manage','Gerenciar matrículas','Criar, atualizar e cancelar matrículas autorizadas.','distribution'],
+      ['progress.self.view','Visualizar próprio progresso','Consultar o próprio histórico e progresso de aprendizagem.','learning'],
+      ['progress.scope.view','Visualizar progresso do escopo','Consultar progresso das pessoas dentro dos escopos autorizados.','analytics'],
+      ['reports.view','Visualizar relatórios','Consultar indicadores e relatórios de aprendizagem.','analytics'],
+      ['reports.export','Exportar relatórios','Exportar dados e relatórios dentro dos escopos autorizados.','analytics'],
+      ['notifications.manage','Gerenciar notificações','Configurar e administrar notificações corporativas.','communication'],
+      ['settings.view','Visualizar configurações','Consultar configurações da empresa.','settings'],
+      ['settings.manage','Gerenciar configurações','Alterar configurações da empresa.','settings'],
+      ['audit.view','Consultar trilha de auditoria','Consultar registros de auditoria dentro do escopo autorizado.','security']
+    ];
+
+    const existingRows = sh.getLastRow() > 1
+      ? sh.getRange(2, 1, sh.getLastRow() - 1, headers.length).getValues()
+      : [];
+    const byKey = new Map();
+    const byId = new Map();
+    existingRows.forEach(row => {
+      const key = String(row[1] || '').trim();
+      const id = String(row[0] || '').trim();
+      if (key) {
+        if (byKey.has(key)) throw new Error('Chave de permissão duplicada existente: ' + key);
+        byKey.set(key, row);
+      }
+      if (id) {
+        if (byId.has(id)) throw new Error('ID de permissão duplicado existente: ' + id);
+        byId.set(id, row);
+      }
+    });
+
+    const digestId = key => {
+      const hex = Utilities.computeDigest(
+        Utilities.DigestAlgorithm.SHA_256, key, Utilities.Charset.UTF_8
+      ).map(b => ('0' + ((b + 256) % 256).toString(16)).slice(-2)).join('');
+      return 'PERM_' + hex.slice(0, 24);
+    };
+    const now = new Date();
+    const pending = [];
+    const unchanged = [];
+    definitions.forEach(def => {
+      const [key, name, description, module] = def;
+      const id = digestId(key);
+      const existing = byKey.get(key);
+      if (existing) {
+        const same = String(existing[0]) === id &&
+          String(existing[2]) === name &&
+          String(existing[3]) === description &&
+          String(existing[4]) === module;
+        if (!same) throw new Error('Definição existente diverge do catálogo esperado: ' + key);
+        unchanged.push(key);
+        return;
+      }
+      if (byId.has(id)) throw new Error('Colisão de ID para permissão: ' + key);
+      pending.push([id, key, name, description, module, now]);
+    });
+
+    if (pending.length) {
+      sh.getRange(sh.getLastRow() + 1, 1, pending.length, headers.length).setValues(pending);
+    }
+    const result = {
+      sucesso: true,
+      somenteCatalogo: true,
+      totalDefinicoes: definitions.length,
+      novasPermissoes: pending.length,
+      jaExistentesSemAlteracao: unchanged.length,
+      papeisCriados: 0,
+      atribuicoesCriadas: 0,
+      empresasCriadas: 0,
+      mensagem: 'Catálogo de permissões preparado. Nenhuma permissão foi concedida a usuários.'
+    };
+    console.log(JSON.stringify(result, null, 2));
+    return result;
+  } finally {
+    lock.releaseLock();
+  }
+}
