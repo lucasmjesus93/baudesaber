@@ -60,7 +60,7 @@ jobs:
           VERSION_OUTPUT="$(clasp version "GitHub ${GITHUB_SHA:0:7}")"
           echo "$VERSION_OUTPUT"
 
-          VERSION="$(printf '%s\\n' "$VERSION_OUTPUT" | grep -oE '[0-9]+' | tail -n 1)"
+          VERSION="$(printf '%s\n' "$VERSION_OUTPUT" | grep -oE '[0-9]+' | tail -n 1)"
           if [ -z "$VERSION" ]; then
             echo "Não foi possível identificar a versão criada."
             exit 1
@@ -78,7 +78,7 @@ jobs:
           for TENTATIVA in 1 2 3 4 5; do
             DEPLOYMENTS="$(clasp list-deployments)"
             echo "$DEPLOYMENTS"
-            if printf '%s\\n' "$DEPLOYMENTS" | grep -F "$DEPLOYMENT_ID" | grep -F "$VERSION" >/dev/null; then
+            if printf '%s\n' "$DEPLOYMENTS" | grep -F "$DEPLOYMENT_ID" | grep -F "$VERSION" >/dev/null; then
               CONFIRMADO="true"
               break
             fi
