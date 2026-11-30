@@ -683,3 +683,126 @@ function executarMigracaoInicialLegada() {
     lock.releaseLock();
   }
 }
+
+
+/**
+ * Auditoria pós-migração, somente leitura.
+ * Compara os destinos BS_* com as fontes legadas e verifica vínculos internos.
+ */
+function executarAuditoriaPosMigracao() {
+  const ss = obterPlanilha_();
+  const ler = name => {
+    const sh = ss.getSheetByName(name);
+    if (!sh) throw new Error('Aba ausente: ' + name);
+    return sh.getDataRange().getValues();
+  };
+  const dados = name => ler(name).slice(1).filter(r => r.some(v => v !== '' && v !== null));
+  const legacyUsers = dados('Usuários');
+  const legacyTrainings = dados('Treinamentos');
+  const legacyLessons = dados('Aulas');
+  const legacyProgress = dados('Progresso');
+  const targets = [
+    'BS_Persons','BS_Accounts','BS_Trainings','BS_TrainingModules',
+    'BS_Lessons','BS_TrainingVersions','BS_LessonVersions'
+  ];
+  const errors = [];
+  const warnings = [];
+  const counts = {};
+  const targetRows = {};
+  targets.forEach(name => {
+    const rows = dados(name);
+    counts[name] = rows.length;
+    targetRows[name] = rows;
+  });
+
+  const mapBy = (rows, index) => new Map(rows.map(r => [String(r[index]), r]));
+  const persons = mapBy(targetRows.BS_Persons, 0);
+  const accounts = mapBy(targetRows.BS_Accounts, 2);
+  const trainings = mapBy(targetRows.BS_Trainings, 0);
+  const lessons = mapBy(targetRows.BS_Lessons, 0);
+  const modules = mapBy(targetRows.BS_TrainingModules, 0);
+  const trainingVersions = new Set(targetRows.BS_TrainingVersions.map(r => String(r[1]) + '::' + String(r[2])));
+  const lessonVersions = new Set(targetRows.BS_LessonVersions.map(r => String(r[1]) + '::' + String(r[2])));
+
+  legacyUsers.forEach(u => {
+    const id=String(u[0]), email=String(u[2] || '').trim().toLowerCase();
+    if (!persons.has(id)) errors.push('Pessoa não encontrada para ID legado ' + id);
+    const acc=accounts.get(email);
+    if (!acc || String(acc[1]) !== id) errors.push('Conta ausente ou pessoa divergente para usuário legado ' + id);
+  });
+  legacyTrainings.forEach(t => {
+    const id=String(t[0]), row=trainings.get(id);
+    if (!row) {
+      errors.push('Treinamento não encontrado: ' + id);
+      return;
+    }
+    if (String(row[1]) !== 'PLATFORM' || String(row[12]) !== id) {
+      errors.push('Propriedade ou referência legada divergente no treinamento ' + id);
+    }
+    if (!trainingVersions.has(id + '::1')) errors.push('Versão inicial ausente no treinamento ' + id);
+  });
+
+  const trainingIds = new Set(legacyTrainings.map(t => String(t[0])));
+  const moduleKeys = new Set();
+  legacyLessons.forEach(a => {
+    const lessonId=String(a[0]), trainingId=String(a[1]);
+    const moduleName=String(a[6] || 'Conteúdo geral').trim() || 'Conteúdo geral';
+    const moduleId='MOD_' + Utilities.computeDigest(
+      Utilities.DigestAlgorithm.SHA_256, trainingId + '::' + moduleName, Utilities.Charset.UTF_8
+    ).map(b => ('0' + ((b + 256) % 256).toString(16)).slice(-2)).join('').slice(0,24);
+    const row=lessons.get(lessonId);
+    if (!trainingIds.has(trainingId)) errors.push('Aula aponta para treinamento legado inexistente: ' + lessonId);
+    if (!row) {
+      errors.push('Aula não encontrada: ' + lessonId);
+      return;
+    }
+    if (String(row[1]) !== moduleId || String(row[3]) !== String(a[3] || '') ||
+        String(row[2]) !== String(a[2] || '')) {
+      errors.push('Conteúdo, título ou módulo divergente na aula ' + lessonId);
+    }
+    if (!modules.has(moduleId)) errors.push('Módulo ausente para aula ' + lessonId);
+    if (!lessonVersions.has(lessonId + '::' + String(a[7] || 1))) {
+      errors.push('Versão inicial ausente para aula ' + lessonId);
+    }
+    moduleKeys.add(trainingId + '::' + moduleName);
+  });
+
+  const expected = {
+    BS_Persons: legacyUsers.length,
+    BS_Accounts: legacyUsers.length,
+    BS_Trainings: legacyTrainings.length,
+    BS_TrainingModules: moduleKeys.size,
+    BS_Lessons: legacyLessons.length,
+    BS_TrainingVersions: legacyTrainings.length,
+    BS_LessonVersions: legacyLessons.length
+  };
+  Object.keys(expected).forEach(name => {
+    if (counts[name] !== expected[name]) {
+      errors.push(name + ': esperado ' + expected[name] + ', encontrado ' + counts[name]);
+    }
+  });
+  const duplicateCheck = (name, rows) => {
+    const ids=rows.map(r => String(r[0]));
+    if (new Set(ids).size !== ids.length) errors.push('IDs duplicados em ' + name);
+  };
+  targets.forEach(name => duplicateCheck(name, targetRows[name]));
+
+  const result = {
+    sucesso: errors.length === 0,
+    somenteLeitura: true,
+    contagens: counts,
+    fontesLegadas: {
+      usuarios: legacyUsers.length,
+      treinamentos: legacyTrainings.length,
+      aulas: legacyLessons.length,
+      progressoPreservado: legacyProgress.length
+    },
+    erros: errors,
+    avisos: warnings,
+    mensagem: errors.length === 0
+      ? 'Auditoria aprovada: quantidades, IDs, conteúdo das aulas e referências estruturais conferidos.'
+      : 'Auditoria encontrou divergências que precisam ser analisadas antes de avançar.'
+  };
+  console.log(JSON.stringify(result, null, 2));
+  return result;
+}
