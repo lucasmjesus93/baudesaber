@@ -1128,3 +1128,72 @@ function executarTestesMotorPermissoesCorporativas() {
   console.log(JSON.stringify(result, null, 2));
   return result;
 }
+
+/**
+ * Testes negativos e de escopo do motor corporativo.
+ * Usa fixtures em memória com o formato exato das 8 tabelas.
+ * Não lê nem grava dados reais da planilha.
+ */
+function executarTestesSegurancaMotorPermissoesCorporativas() {
+  const base = {
+    BS_Accounts: [['ACC1','P1','pessoa@exemplo.com','EMAIL_OTP','ACTIVE',new Date(),new Date(),'']],
+    BS_CompanyMemberships: [['MEM1','EMP1','P1','','ACTIVE','','',new Date(),new Date(),'']],
+    BS_Roles: [['ROLE1','EMP1','Gestor','',false,'ACTIVE',new Date(),new Date()]],
+    BS_UserRoleAssignments: [['ASG1','MEM1','ROLE1','','','ACTIVE','ACC1',new Date()]],
+    BS_RolePermissions: [
+      ['GR1','ROLE1','PERM1','COMPANY','EMP1',false,new Date()],
+      ['GR2','ROLE1','PERM2','UNIT','U1',true,new Date()],
+      ['GR3','ROLE1','PERM3','SELF','',false,new Date()],
+      ['GR4','ROLE1','PERM4','TEAM','T1',false,new Date()],
+      ['GR5','ROLE1','PERM5','RESOURCE','DOC1',false,new Date()]
+    ],
+    BS_Permissions: [
+      ['PERM1','company.view'],['PERM2','people.view'],
+      ['PERM3','progress.self.view'],['PERM4','team.view'],
+      ['PERM5','document.view']
+    ],
+    BS_OrganizationalUnits: [
+      ['U1','EMP1','','Matriz','BRANCH','ACTIVE'],
+      ['U2','EMP1','U1','RH','DEPARTMENT','ACTIVE'],
+      ['UX','EMP2','','Unidade externa','BRANCH','ACTIVE']
+    ],
+    BS_Teams: [
+      ['T1','EMP1','Equipe A','','ACTIVE',new Date(),new Date()],
+      ['TX','EMP2','Equipe externa','','ACTIVE',new Date(),new Date()]
+    ]
+  };
+  const clone = () => JSON.parse(JSON.stringify(base));
+  const cases = [];
+  const add = (name, permission, context, mutate, expected) => {
+    const data = clone();
+    if (mutate) mutate(data);
+    const actual = avaliarPermissaoCorporativa_('ACC1','MEM1',permission,context,data).permitido;
+    cases.push({teste:name,esperado:expected,obtido:actual,aprovado:actual===expected});
+  };
+
+  add('atribuição TEAM no escopo correto','team.view',{companyId:'EMP1',teamId:'T1'},null,true);
+  add('equipe de outra empresa bloqueada','team.view',{companyId:'EMP1',teamId:'TX'},null,false);
+  add('unidade de outra empresa bloqueada','people.view',{companyId:'EMP1',unitId:'UX'},null,false);
+  add('recurso vinculado à empresa correta','document.view',{companyId:'EMP1',resourceId:'DOC1',resourceCompanyId:'EMP1'},null,true);
+  add('recurso de outra empresa bloqueado','document.view',{companyId:'EMP1',resourceId:'DOC1',resourceCompanyId:'EMP2'},null,false);
+  add('conta inativa bloqueada','company.view',{companyId:'EMP1'},d=>{d.BS_Accounts[0][4]='INACTIVE';},false);
+  add('vínculo inativo bloqueado','company.view',{companyId:'EMP1'},d=>{d.BS_CompanyMemberships[0][4]='INACTIVE';},false);
+  add('atribuição expirada bloqueada','company.view',{companyId:'EMP1'},d=>{d.BS_UserRoleAssignments[0][4]=new Date(Date.now()-86400000).toISOString();},false);
+  add('atribuição futura bloqueada','company.view',{companyId:'EMP1'},d=>{d.BS_UserRoleAssignments[0][3]=new Date(Date.now()+86400000).toISOString();},false);
+  add('papel inativo bloqueado','company.view',{companyId:'EMP1'},d=>{d.BS_Roles[0][5]='INACTIVE';},false);
+  add('vínculo vencido bloqueado','company.view',{companyId:'EMP1'},d=>{d.BS_CompanyMemberships[0][6]=new Date(Date.now()-86400000).toISOString();},false);
+
+  const result = {
+    sucesso: cases.every(c=>c.aprovado),
+    somenteMemoria: true,
+    totalTestes: cases.length,
+    aprovados: cases.filter(c=>c.aprovado).length,
+    reprovados: cases.filter(c=>!c.aprovado).length,
+    resultados: cases,
+    mensagem: cases.every(c=>c.aprovado)
+      ? 'Testes adicionais de escopo, vigência e bloqueio aprovados; nenhuma planilha foi alterada.'
+      : 'Há falhas nos testes adicionais de segurança.'
+  };
+  console.log(JSON.stringify(result,null,2));
+  return result;
+}
