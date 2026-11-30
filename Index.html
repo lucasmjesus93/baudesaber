@@ -677,6 +677,8 @@ body:not(.auth-required) #loginScreen{display:none!important}
   function mostrarLogin() {
     document.body.classList.add('auth-required');
     document.getElementById('loginScreen').classList.remove('hidden');
+    // Nunca deixe a camada de restauração bloquear a tela de autenticação.
+    finalizarRestauracaoVisual();
   }
 
   function solicitarCodigoLogin() {
