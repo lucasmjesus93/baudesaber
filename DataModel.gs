@@ -85,6 +85,10 @@ const BS_CORPORATE_TABLES_ = {
     'category', 'status', 'visibility', 'created_by_account_id',
     'current_version', 'created_at', 'updated_at', 'legacy_training_id'
   ],
+  'BS_TrainingCompanyAccess': [
+    'id', 'training_id', 'company_id', 'access_type',
+    'granted_by_account_id', 'created_at', 'ends_at'
+  ],
   'BS_TrainingModules': [
     'id', 'training_id', 'title', 'description', 'position',
     'status', 'created_at', 'updated_at', 'legacy_module_name'
