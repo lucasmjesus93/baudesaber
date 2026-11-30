@@ -131,8 +131,41 @@ function obterUsuarioAtual_(token) {
   };
 }
 
+/**
+ * Consulta o cadastro corporativo do administrador da plataforma.
+ * A identidade vem exclusivamente da sessão validada no servidor.
+ */
+function usuarioEhAdministradorPlataforma_(email) {
+  const endereco = String(email || '').trim().toLowerCase();
+  if (!endereco) return false;
+  const ss = obterPlanilha_();
+  const contas = ss.getSheetByName('BS_Accounts');
+  const admins = ss.getSheetByName('BS_PlatformAdministrators');
+  if (!contas || !admins || contas.getLastRow() < 2 || admins.getLastRow() < 2) return false;
+
+  const accountRows = contas.getRange(2, 1, contas.getLastRow() - 1, 5).getValues();
+  const matches = accountRows.filter(r =>
+    String(r[2] || '').trim().toLowerCase() === endereco &&
+    String(r[4] || '').trim().toUpperCase() === 'ACTIVE'
+  );
+  if (matches.length !== 1) return false;
+
+  const accountId = String(matches[0][0]);
+  const now = new Date();
+  const adminRows = admins.getRange(2, 1, admins.getLastRow() - 1, 8).getValues();
+  return adminRows.some(r => {
+    if (String(r[1] || '') !== accountId ||
+        String(r[2] || '').trim().toUpperCase() !== 'ACTIVE') return false;
+    const start = r[3] ? new Date(r[3]) : null;
+    const end = r[4] ? new Date(r[4]) : null;
+    return (!start || (!isNaN(start.getTime()) && start <= now)) &&
+      (!end || (!isNaN(end.getTime()) && end >= now));
+  });
+}
+
 function usuarioPodeAdministrar_(usuario) {
   return usuario.email === EMAIL_MASTER ||
+    usuarioEhAdministradorPlataforma_(usuario.email) ||
     ['MASTER', 'ADMIN', 'TREINADOR'].includes(usuario.perfil);
 }
 
@@ -150,6 +183,7 @@ function exigirGestaoUsuarios_(token) {
   const usuario = obterUsuarioAtual_(token);
 
   if (usuario.email !== EMAIL_MASTER &&
+      !usuarioEhAdministradorPlataforma_(usuario.email) &&
       !['MASTER', 'ADMIN'].includes(usuario.perfil)) {
     throw new Error('A gestão de participantes é restrita aos administradores.');
   }
@@ -160,9 +194,12 @@ function exigirGestaoUsuarios_(token) {
 function obterContextoInicial(token) {
   const usuario = obterUsuarioAtual_(token);
 
+  const administradorPlataforma = usuarioEhAdministradorPlataforma_(usuario.email);
+
   return {
     usuario: usuario,
-    administrador: usuarioPodeAdministrar_(usuario)
+    administrador: usuarioPodeAdministrar_(usuario),
+    administradorPlataforma: administradorPlataforma
   };
 }
 
