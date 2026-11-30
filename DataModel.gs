@@ -1040,7 +1040,8 @@ function avaliarPermissaoCorporativa_(accountId, membershipId, permissionKey, co
           scopeId === String(context.teamId) && teamBelongsToCompany(scopeId);
       } else if (scopeType === 'RESOURCE') {
         matches = Boolean(scopeId && context.resourceId) &&
-          scopeId === String(context.resourceId);
+          scopeId === String(context.resourceId) &&
+          String(context.resourceCompanyId || '') === companyId;
       } else if (scopeType === 'SELF') {
         matches = String(context.personId || '') === actorPersonId &&
           (!scopeId || scopeId === actorPersonId);
