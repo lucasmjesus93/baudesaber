@@ -236,3 +236,14 @@ function prepararModeloCorporativo_() {
     mensagem: 'Estrutura preparada. Nenhum dado legado foi migrado ou alterado.'
   };
 }
+
+
+/**
+ * Ponto de entrada público para diagnóstico somente leitura no editor.
+ * Não cria abas, não altera células e não modifica dados.
+ */
+function executarDiagnosticoModeloCorporativo() {
+  const resultado = diagnosticarModeloCorporativo_();
+  console.log(JSON.stringify(resultado, null, 2));
+  return resultado;
+}
