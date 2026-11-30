@@ -459,7 +459,7 @@ function executarMigracaoInicialLegada() {
   try {
     const ss = obterPlanilha_();
     const props = PropertiesService.getScriptProperties();
-    const migrationTimestamp = props.getProperty('BS_MIGRACAO_LEGADA_V1_TIMESTAMP') || new Date(migrationDate.getTime()).toISOString();
+    const migrationTimestamp = props.getProperty('BS_MIGRACAO_LEGADA_V1_TIMESTAMP') || new Date().toISOString();
     props.setProperty('BS_MIGRACAO_LEGADA_V1_TIMESTAMP', migrationTimestamp);
     const migrationDate = new Date(migrationTimestamp);
     const backupName = 'Baú de Saber - Backup pré-migração - ' +
