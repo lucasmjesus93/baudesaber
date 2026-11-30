@@ -6,6 +6,7 @@ on:
       - main
     paths-ignore:
       - 'DataModel.gs'
+      - 'Index.html'
       - 'docs/**'
       - '.github/workflows/deploy-apps-script.yml'
   workflow_dispatch:
