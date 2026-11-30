@@ -1197,3 +1197,113 @@ function executarTestesSegurancaMotorPermissoesCorporativas() {
   console.log(JSON.stringify(result,null,2));
   return result;
 }
+
+/**
+ * Auditoria somente leitura do catálogo e das relações de autorização.
+ * Não cria nem altera funções, atribuições ou permissões.
+ */
+function executarAuditoriaIntegridadePermissoesCorporativas() {
+  const ss = obterPlanilha_();
+  const names = [
+    'BS_Permissions','BS_Roles','BS_RolePermissions',
+    'BS_UserRoleAssignments','BS_CompanyMemberships',
+    'BS_Accounts','BS_OrganizationalUnits','BS_Teams'
+  ];
+  const rows = {};
+  const errors = [];
+  const warnings = [];
+  names.forEach(name => {
+    const sh = ss.getSheetByName(name);
+    if (!sh) {
+      errors.push('Tabela ausente: ' + name);
+      rows[name] = [];
+      return;
+    }
+    const headers = BS_CORPORATE_TABLES_[name];
+    const actual = sh.getRange(1,1,1,headers.length).getValues()[0].map(v=>String(v).trim());
+    if (!headers.every((h,i)=>actual[i]===h)) errors.push('Cabeçalhos divergentes: ' + name);
+    rows[name] = sh.getLastRow()>1
+      ? sh.getRange(2,1,sh.getLastRow()-1,headers.length).getValues()
+      : [];
+  });
+
+  const duplicateValues = (table,index,label) => {
+    const values = rows[table].map(r=>String(r[index]||'').trim()).filter(Boolean);
+    const duplicates = values.length-new Set(values).size;
+    if (duplicates) errors.push(label + ': ' + duplicates + ' duplicidade(s).');
+  };
+  duplicateValues('BS_Permissions',0,'IDs de permissões duplicados');
+  duplicateValues('BS_Permissions',1,'Chaves de permissões duplicadas');
+  duplicateValues('BS_Roles',0,'IDs de funções duplicados');
+  duplicateValues('BS_RolePermissions',0,'IDs de concessões duplicados');
+  duplicateValues('BS_UserRoleAssignments',0,'IDs de atribuições duplicados');
+
+  const permissionIds = new Set(rows.BS_Permissions.map(r=>String(r[0])));
+  const roleById = new Map(rows.BS_Roles.map(r=>[String(r[0]),r]));
+  const membershipById = new Map(rows.BS_CompanyMemberships.map(r=>[String(r[0]),r]));
+  const accountById = new Map(rows.BS_Accounts.map(r=>[String(r[0]),r]));
+  const unitById = new Map(rows.BS_OrganizationalUnits.map(r=>[String(r[0]),r]));
+  const teamById = new Map(rows.BS_Teams.map(r=>[String(r[0]),r]));
+
+  rows.BS_RolePermissions.forEach(g=>{
+    const role=roleById.get(String(g[1]));
+    if(!role) errors.push('Concessão aponta para função inexistente: '+String(g[0]));
+    if(!permissionIds.has(String(g[2]))) errors.push('Concessão aponta para permissão inexistente: '+String(g[0]));
+    if(!role) return;
+    const companyId=String(role[1]||'');
+    const scope=String(g[3]||'').toUpperCase();
+    const scopeId=String(g[4]||'');
+    if(scope==='COMPANY' && scopeId!==companyId) errors.push('Escopo COMPANY incompatível com a função: '+String(g[0]));
+    if(scope==='UNIT') {
+      const unit=unitById.get(scopeId);
+      if(!unit || String(unit[1])!==companyId) errors.push('Escopo UNIT ausente ou de outra empresa: '+String(g[0]));
+    }
+    if(scope==='TEAM') {
+      const team=teamById.get(scopeId);
+      if(!team || String(team[1])!==companyId) errors.push('Escopo TEAM ausente ou de outra empresa: '+String(g[0]));
+    }
+    if(!['COMPANY','UNIT','TEAM','RESOURCE','SELF'].includes(scope)) errors.push('Tipo de escopo inválido na concessão: '+String(g[0]));
+    if(['COMPANY','UNIT','TEAM','RESOURCE'].includes(scope) && !scopeId) errors.push('Escopo sem identificador: '+String(g[0]));
+  });
+
+  rows.BS_UserRoleAssignments.forEach(a=>{
+    const membership=membershipById.get(String(a[1]));
+    const role=roleById.get(String(a[2]));
+    if(!membership) errors.push('Atribuição aponta para vínculo inexistente: '+String(a[0]));
+    if(!role) errors.push('Atribuição aponta para função inexistente: '+String(a[0]));
+    if(membership && role && String(membership[1])!==String(role[1])) {
+      errors.push('Atribuição cruza empresas: '+String(a[0]));
+    }
+    if(a[6] && !accountById.has(String(a[6]))) {
+      warnings.push('Concedente não localizado na base de contas: '+String(a[0]));
+    }
+  });
+
+  const expectedKeys = [
+    'company.view','company.manage','group.manage','people.view','people.manage',
+    'membership.manage','organization.view','organization.manage','teams.manage',
+    'roles.view','roles.manage','roles.assign','training.view','training.create',
+    'training.edit','training.publish','training.archive','training.share',
+    'training.author.manage','program.view','program.manage','campaign.view',
+    'campaign.manage','campaign.assign','enrollment.view','enrollment.manage',
+    'progress.self.view','progress.scope.view','reports.view','reports.export',
+    'notifications.manage','settings.view','settings.manage','audit.view'
+  ];
+  const actualKeys=new Set(rows.BS_Permissions.map(r=>String(r[1])));
+  const missingKeys=expectedKeys.filter(k=>!actualKeys.has(k));
+  if(missingKeys.length) errors.push('Permissões do catálogo ausentes: '+missingKeys.join(', '));
+
+  const result={
+    sucesso:errors.length===0,
+    somenteLeitura:true,
+    contagens:Object.fromEntries(names.map(n=>[n,rows[n].length])),
+    catalogo:{esperadas:expectedKeys.length,encontradas:actualKeys.size,ausentes:missingKeys},
+    erros:errors,
+    avisos:warnings,
+    mensagem:errors.length===0
+      ? 'Integridade do catálogo e das relações aprovada; nenhuma planilha foi alterada.'
+      : 'Foram encontradas inconsistências que precisam ser corrigidas.'
+  };
+  console.log(JSON.stringify(result,null,2));
+  return result;
+}
