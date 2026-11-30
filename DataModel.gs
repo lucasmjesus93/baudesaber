@@ -596,42 +596,71 @@ function executarMigracaoInicialLegada() {
       ['BS_LessonVersions', lessonVersionRows]
     ];
 
-    // Pré-validação completa: sem gravação se houver colisão ou duplicidade.
+    // Pré-validação completa. Registros idênticos já existentes são ignorados,
+    // permitindo retomar com segurança uma execução interrompida.
+    const pendentesPorAba = {};
+    const normalizarCelula = value =>
+      value instanceof Date ? value.getTime() : String(value === null ? '' : value);
     plan.forEach(([name, rows]) => {
       const sh = ss.getSheetByName(name);
-      const existing = sh.getLastRow() > 1
-        ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().flat()
-            .map(v => String(v))
+      const existingRows = sh.getLastRow() > 1
+        ? sh.getRange(2, 1, sh.getLastRow() - 1, rows.length).getValues()
         : [];
-      const existingSet = new Set(existing.filter(Boolean));
+      const existingById = new Map();
+      existingRows.forEach(row => {
+        const id = String(row[0] || '');
+        if (id) {
+          if (existingById.has(id)) {
+            throw new Error('ID duplicado já existente em ' + name + ': ' + id);
+          }
+          existingById.set(id, row);
+        }
+      });
       const incomingIds = rows.map(r => String(r[0]));
       if (new Set(incomingIds).size !== incomingIds.length) {
         throw new Error('IDs repetidos no lote de migração: ' + name);
       }
-      const collisions = incomingIds.filter(id => existingSet.has(id));
-      if (collisions.length) {
-        throw new Error(
-          'Aba ' + name + ' já contém ' + collisions.length +
-          ' ID(s) de destino. Nenhuma linha foi gravada; verifique antes de continuar.'
-        );
-      }
+      const pendentes = [];
+      rows.forEach(row => {
+        const id = String(row[0]);
+        const existing = existingById.get(id);
+        if (!existing) {
+          pendentes.push(row);
+          return;
+        }
+        const iguais = row.length === existing.length &&
+          row.every((value, i) =>
+            normalizarCelula(value) === normalizarCelula(existing[i]));
+        if (!iguais) {
+          throw new Error(
+            'Conflito: o ID ' + id + ' já existe com conteúdo diferente em ' +
+            name + '. Nenhuma nova linha foi gravada.'
+          );
+        }
+      });
+      pendentesPorAba[name] = pendentes;
     });
 
-    // Gravação em lote, somente após backup e validação de todos os destinos.
+    // Gravação em lote após validar todos os destinos. Em nova execução,
+    // linhas já gravadas e idênticas serão reconhecidas e não serão duplicadas.
     const gravados = {};
-    plan.forEach(([name, rows]) => {
+    const jaExistentes = {};
+    plan.forEach(([name]) => {
       const sh = ss.getSheetByName(name);
+      const rows = pendentesPorAba[name];
       if (rows.length) {
         sh.getRange(sh.getLastRow() + 1, 1, rows.length, rows[0].length)
           .setValues(rows);
       }
       gravados[name] = rows.length;
+      jaExistentes[name] = plan.find(item => item[0] === name)[1].length - rows.length;
     });
 
     const resultado = {
       sucesso: true,
       backup: { nome: backupName, id: backup.getId(), url: backup.getUrl() },
       gravados: gravados,
+      registrosIdenticosJaExistentes: jaExistentes,
       progressoLegadoPreservado: legacyProgress.length,
       progressoMigrado: 0,
       avisos: [
