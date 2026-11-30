@@ -247,3 +247,15 @@ function executarDiagnosticoModeloCorporativo() {
   console.log(JSON.stringify(resultado, null, 2));
   return resultado;
 }
+
+
+/**
+ * Ponto de entrada público para preparar as abas corporativas.
+ * ATENÇÃO: cria abas BS_* ausentes na planilha original.
+ * Não altera abas legadas nem migra registros.
+ */
+function prepararEstruturaCorporativa() {
+  const resultado = prepararModeloCorporativo_();
+  console.log(JSON.stringify(resultado, null, 2));
+  return resultado;
+}
