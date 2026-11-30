@@ -433,3 +433,221 @@ function executarPlanoMigracaoLegada() {
   console.log(JSON.stringify(resultado, null, 2));
   return resultado;
 }
+
+
+/**
+ * Migração inicial do legado para as tabelas BS_*.
+ *
+ * Proteções:
+ * - cria uma cópia integral da planilha antes de qualquer escrita;
+ * - interrompe se a cópia falhar;
+ * - não altera nem exclui abas legadas;
+ * - preserva IDs de usuários, treinamentos e aulas;
+ * - usa IDs determinísticos para módulos e versões;
+ * - valida colisões e cabeçalhos antes de gravar;
+ * - não inventa empresa, vínculo empregatício, campanha ou matrícula;
+ * - mantém a aba Progresso original intacta para migração posterior.
+ *
+ * Executar manualmente no editor do Apps Script.
+ */
+function executarMigracaoInicialLegada() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) {
+    throw new Error('Outra execução está em andamento. Aguarde e tente novamente.');
+  }
+
+  try {
+    const ss = obterPlanilha_();
+    const props = PropertiesService.getScriptProperties();
+    const backupName = 'Baú de Saber - Backup pré-migração - ' +
+      Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd-HHmmss');
+
+    // A cópia precisa existir antes de qualquer escrita nas abas BS_*.
+    const backup = DriveApp.getFileById(ss.getId()).makeCopy(backupName);
+    if (!backup || !backup.getId()) {
+      throw new Error('Não foi possível confirmar a cópia de segurança. Migração cancelada.');
+    }
+
+    const readRows = name => {
+      const sh = ss.getSheetByName(name);
+      if (!sh) throw new Error('Aba legada ausente: ' + name);
+      return sh.getDataRange().getValues().slice(1)
+        .filter(row => row.some(v => v !== '' && v !== null));
+    };
+    const legacyUsers = readRows('Usuários');
+    const legacyTrainings = readRows('Treinamentos');
+    const legacyLessons = readRows('Aulas');
+    const legacyProgress = readRows('Progresso');
+
+    const required = [
+      'BS_Persons','BS_Accounts','BS_Trainings','BS_TrainingModules',
+      'BS_Lessons','BS_TrainingVersions','BS_LessonVersions'
+    ];
+    required.forEach(name => {
+      const sh = ss.getSheetByName(name);
+      if (!sh) throw new Error('Aba corporativa ausente: ' + name);
+      const expected = BS_CORPORATE_TABLES_[name];
+      const actual = sh.getRange(1, 1, 1, expected.length).getValues()[0]
+        .map(v => String(v).trim());
+      if (!expected.every((v, i) => actual[i] === v)) {
+        throw new Error('Cabeçalhos divergentes em ' + name + '. Nenhuma linha foi migrada.');
+      }
+    });
+
+    const normalize = value => String(value || '').trim().toLowerCase();
+    const status = active => active ? 'ACTIVE' : 'INACTIVE';
+    const isoOrOriginal = value => value instanceof Date ? value : (value || '');
+    const deterministicId = (prefix, value) => {
+      const bytes = Utilities.computeDigest(
+        Utilities.DigestAlgorithm.SHA_256, String(value), Utilities.Charset.UTF_8
+      );
+      const hex = bytes.map(b => ('0' + ((b + 256) % 256).toString(16)).slice(-2)).join('');
+      return prefix + hex.slice(0, 24);
+    };
+
+    const accountsByEmail = new Map();
+    const personRows = [];
+    const accountRows = [];
+    legacyUsers.forEach(u => {
+      const id = String(u[0]).trim();
+      const email = normalize(u[2]);
+      if (!id || !email) throw new Error('Usuário sem ID ou e-mail. Migração cancelada.');
+      const accountId = deterministicId('ACC_', email);
+      accountsByEmail.set(email, accountId);
+      personRows.push([
+        id, String(u[1] || ''), status(valorAtivo_(u[4])),
+        isoOrOriginal(u[5]) || new Date(), new Date(), id
+      ]);
+      accountRows.push([
+        accountId, id, email, 'EMAIL_OTP', status(valorAtivo_(u[4])),
+        isoOrOriginal(u[5]) || new Date(), new Date(), email
+      ]);
+    });
+
+    const trainingRows = [];
+    const trainingVersionRows = [];
+    const authorWarnings = [];
+    legacyTrainings.forEach(t => {
+      const id = String(t[0]).trim();
+      if (!id) throw new Error('Treinamento sem ID. Migração cancelada.');
+      const creatorAccount = accountsByEmail.get(normalize(t[5])) || '';
+      if (t[5] && !creatorAccount) authorWarnings.push(id);
+      trainingRows.push([
+        id, 'PLATFORM', '', String(t[1] || ''), String(t[2] || ''),
+        String(t[3] || 'Geral'), status(valorAtivo_(t[4])),
+        'PLATFORM_LIBRARY', creatorAccount, 1,
+        isoOrOriginal(t[6]) || new Date(), new Date(), id
+      ]);
+      trainingVersionRows.push([
+        deterministicId('TV1_', id), id, 1,
+        String(t[1] || ''), String(t[2] || ''),
+        status(valorAtivo_(t[4])), '', creatorAccount,
+        isoOrOriginal(t[6]) || new Date()
+      ]);
+    });
+
+    const trainingById = new Map(legacyTrainings.map(t => [String(t[0]), t]));
+    const moduleIds = new Map();
+    const moduleRows = [];
+    const lessonRows = [];
+    const lessonVersionRows = [];
+    const moduleKeys = new Set();
+    legacyLessons.forEach(a => {
+      const lessonId = String(a[0]).trim();
+      const trainingId = String(a[1]).trim();
+      if (!lessonId || !trainingById.has(trainingId)) {
+        throw new Error('Aula sem ID ou treinamento correspondente. Migração cancelada.');
+      }
+      const moduleName = String(a[6] || 'Conteúdo geral').trim() || 'Conteúdo geral';
+      const moduleKey = trainingId + '::' + moduleName;
+      const moduleId = deterministicId('MOD_', moduleKey);
+      moduleIds.set(moduleKey, moduleId);
+
+      if (!moduleKeys.has(moduleKey)) {
+        moduleKeys.add(moduleKey);
+        moduleRows.push([
+          moduleId, trainingId, moduleName, '',
+          Number(a[4] || 1), 'ACTIVE',
+          new Date(), new Date(), moduleName
+        ]);
+      }
+
+      const content = String(a[3] || '');
+      // Preserva exatamente o texto JSON legado.
+      lessonRows.push([
+        lessonId, moduleId, String(a[2] || ''), content,
+        Number(a[4] || 1), status(valorAtivo_(a[5])),
+        Number(a[7] || 1), isoOrOriginal(a[8]) || new Date(),
+        new Date(), lessonId
+      ]);
+      lessonVersionRows.push([
+        deterministicId('LV1_', lessonId), lessonId,
+        Number(a[7] || 1), content, '', isoOrOriginal(a[8]) || new Date()
+      ]);
+    });
+
+    const plan = [
+      ['BS_Persons', personRows],
+      ['BS_Accounts', accountRows],
+      ['BS_Trainings', trainingRows],
+      ['BS_TrainingModules', moduleRows],
+      ['BS_Lessons', lessonRows],
+      ['BS_TrainingVersions', trainingVersionRows],
+      ['BS_LessonVersions', lessonVersionRows]
+    ];
+
+    // Pré-validação completa: sem gravação se houver colisão ou duplicidade.
+    plan.forEach(([name, rows]) => {
+      const sh = ss.getSheetByName(name);
+      const existing = sh.getLastRow() > 1
+        ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().flat()
+            .map(v => String(v))
+        : [];
+      const existingSet = new Set(existing.filter(Boolean));
+      const incomingIds = rows.map(r => String(r[0]));
+      if (new Set(incomingIds).size !== incomingIds.length) {
+        throw new Error('IDs repetidos no lote de migração: ' + name);
+      }
+      const collisions = incomingIds.filter(id => existingSet.has(id));
+      if (collisions.length) {
+        throw new Error(
+          'Aba ' + name + ' já contém ' + collisions.length +
+          ' ID(s) de destino. Nenhuma linha foi gravada; verifique antes de continuar.'
+        );
+      }
+    });
+
+    // Gravação em lote, somente após backup e validação de todos os destinos.
+    const gravados = {};
+    plan.forEach(([name, rows]) => {
+      const sh = ss.getSheetByName(name);
+      if (rows.length) {
+        sh.getRange(sh.getLastRow() + 1, 1, rows.length, rows[0].length)
+          .setValues(rows);
+      }
+      gravados[name] = rows.length;
+    });
+
+    const resultado = {
+      sucesso: true,
+      backup: { nome: backupName, id: backup.getId(), url: backup.getUrl() },
+      gravados: gravados,
+      progressoLegadoPreservado: legacyProgress.length,
+      progressoMigrado: 0,
+      avisos: [
+        'Os registros da aba Progresso foram preservados na origem; não há empresa, campanha ou matrícula para relacioná-los com segurança.',
+        'Nenhum vínculo empregatício, empresa ou permissão corporativa foi criado.',
+        authorWarnings.length
+          ? authorWarnings.length + ' treinamento(s) têm criador sem conta correspondente; o campo de autor foi deixado vazio.'
+          : 'Todos os criadores de treinamento puderam ser associados a contas existentes.'
+      ],
+      mensagem: 'Migração estrutural concluída. As abas legadas permanecem intactas.'
+    };
+    props.setProperty('BS_MIGRACAO_LEGADA_V1_BACKUP_ID', backup.getId());
+    props.setProperty('BS_MIGRACAO_LEGADA_V1_CONCLUIDA_EM', new Date().toISOString());
+    console.log(JSON.stringify(resultado, null, 2));
+    return resultado;
+  } finally {
+    lock.releaseLock();
+  }
+}
