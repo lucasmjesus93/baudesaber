@@ -4,7 +4,20 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'DataModel.gs'
+      - 'docs/**'
+      - '.github/workflows/deploy-apps-script.yml'
   workflow_dispatch:
+    inputs:
+      operation:
+        description: "Escolha sincronizar os arquivos ou publicar uma nova versão"
+        required: true
+        type: choice
+        default: sync
+        options:
+          - sync
+          - publish
 
 permissions:
   contents: read
@@ -28,20 +41,22 @@ jobs:
       - name: Instalar clasp
         run: npm install --global @google/clasp
 
-      - name: Sincronizar e atualizar o Web App
+      - name: Sincronizar arquivos com o Apps Script
         env:
           CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
         run: |
           if [ -z "$CLASPRC_JSON" ]; then
-            echo "::error::Secret CLASPRC_JSON não configurado. Cadastre-o em Settings > Secrets and variables > Actions."
+            echo "::error::Secret CLASPRC_JSON não configurado."
             exit 1
           fi
 
           printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
           node -e "JSON.parse(require('fs').readFileSync(process.env.HOME+'/.clasprc.json','utf8'))"
-
           clasp push --force
 
+      - name: Criar versão e atualizar o Web App
+        if: github.event_name == 'push' || inputs.operation == 'publish'
+        run: |
           VERSION_OUTPUT="$(clasp version "GitHub ${GITHUB_SHA:0:7}")"
           echo "$VERSION_OUTPUT"
 
@@ -71,6 +86,6 @@ jobs:
             sleep 4
           done
           if [ "$CONFIRMADO" != "true" ]; then
-            echo "::error::A implantação foi solicitada, mas a lista não confirmou a versão $VERSION após as tentativas."
+            echo "::error::A implantação não foi confirmada para a versão $VERSION."
             exit 1
           fi
