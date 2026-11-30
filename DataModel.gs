@@ -459,8 +459,11 @@ function executarMigracaoInicialLegada() {
   try {
     const ss = obterPlanilha_();
     const props = PropertiesService.getScriptProperties();
+    const migrationTimestamp = props.getProperty('BS_MIGRACAO_LEGADA_V1_TIMESTAMP') || new Date(migrationDate.getTime()).toISOString();
+    props.setProperty('BS_MIGRACAO_LEGADA_V1_TIMESTAMP', migrationTimestamp);
+    const migrationDate = new Date(migrationTimestamp);
     const backupName = 'Baú de Saber - Backup pré-migração - ' +
-      Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd-HHmmss');
+      Utilities.formatDate(new Date(migrationDate.getTime()), Session.getScriptTimeZone(), 'yyyyMMdd-HHmmss');
 
     // A cópia precisa existir antes de qualquer escrita nas abas BS_*.
     const backup = DriveApp.getFileById(ss.getId()).makeCopy(backupName);
@@ -516,11 +519,11 @@ function executarMigracaoInicialLegada() {
       accountsByEmail.set(email, accountId);
       personRows.push([
         id, String(u[1] || ''), status(valorAtivo_(u[4])),
-        isoOrOriginal(u[5]) || new Date(), new Date(), id
+        isoOrOriginal(u[5]) || new Date(migrationDate.getTime()), new Date(migrationDate.getTime()), id
       ]);
       accountRows.push([
         accountId, id, email, 'EMAIL_OTP', status(valorAtivo_(u[4])),
-        isoOrOriginal(u[5]) || new Date(), new Date(), email
+        isoOrOriginal(u[5]) || new Date(migrationDate.getTime()), new Date(migrationDate.getTime()), email
       ]);
     });
 
@@ -536,13 +539,13 @@ function executarMigracaoInicialLegada() {
         id, 'PLATFORM', '', String(t[1] || ''), String(t[2] || ''),
         String(t[3] || 'Geral'), status(valorAtivo_(t[4])),
         'PLATFORM_LIBRARY', creatorAccount, 1,
-        isoOrOriginal(t[6]) || new Date(), new Date(), id
+        isoOrOriginal(t[6]) || new Date(migrationDate.getTime()), new Date(migrationDate.getTime()), id
       ]);
       trainingVersionRows.push([
         deterministicId('TV1_', id), id, 1,
         String(t[1] || ''), String(t[2] || ''),
         status(valorAtivo_(t[4])), '', creatorAccount,
-        isoOrOriginal(t[6]) || new Date()
+        isoOrOriginal(t[6]) || new Date(migrationDate.getTime())
       ]);
     });
 
@@ -568,7 +571,7 @@ function executarMigracaoInicialLegada() {
         moduleRows.push([
           moduleId, trainingId, moduleName, '',
           Number(a[4] || 1), 'ACTIVE',
-          new Date(), new Date(), moduleName
+          new Date(migrationDate.getTime()), new Date(migrationDate.getTime()), moduleName
         ]);
       }
 
@@ -577,12 +580,12 @@ function executarMigracaoInicialLegada() {
       lessonRows.push([
         lessonId, moduleId, String(a[2] || ''), content,
         Number(a[4] || 1), status(valorAtivo_(a[5])),
-        Number(a[7] || 1), isoOrOriginal(a[8]) || new Date(),
-        new Date(), lessonId
+        Number(a[7] || 1), isoOrOriginal(a[8]) || new Date(migrationDate.getTime()),
+        new Date(migrationDate.getTime()), lessonId
       ]);
       lessonVersionRows.push([
         deterministicId('LV1_', lessonId), lessonId,
-        Number(a[7] || 1), content, '', isoOrOriginal(a[8]) || new Date()
+        Number(a[7] || 1), content, '', isoOrOriginal(a[8]) || new Date(migrationDate.getTime())
       ]);
     });
 
@@ -673,7 +676,7 @@ function executarMigracaoInicialLegada() {
       mensagem: 'Migração estrutural concluída. As abas legadas permanecem intactas.'
     };
     props.setProperty('BS_MIGRACAO_LEGADA_V1_BACKUP_ID', backup.getId());
-    props.setProperty('BS_MIGRACAO_LEGADA_V1_CONCLUIDA_EM', new Date().toISOString());
+    props.setProperty('BS_MIGRACAO_LEGADA_V1_CONCLUIDA_EM', new Date(migrationDate.getTime()).toISOString());
     console.log(JSON.stringify(resultado, null, 2));
     return resultado;
   } finally {
