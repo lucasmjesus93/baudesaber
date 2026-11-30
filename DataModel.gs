@@ -144,6 +144,10 @@ const BS_CORPORATE_TABLES_ = {
   'BS_AuditLogs': [
     'id', 'company_id', 'actor_account_id', 'action',
     'resource_type', 'resource_id', 'details_json', 'created_at'
+  ],
+  'BS_PlatformAdministrators': [
+    'id', 'account_id', 'status', 'starts_at', 'ends_at',
+    'granted_by_account_id', 'created_at', 'notes'
   ]
 };
 
@@ -1306,4 +1310,155 @@ function executarAuditoriaIntegridadePermissoesCorporativas() {
   };
   console.log(JSON.stringify(result,null,2));
   return result;
+}
+
+
+
+/**
+ * Bootstrap único do primeiro administrador da plataforma.
+ *
+ * Concede acesso somente à conta previamente definida e já existente
+ * no cadastro corporativo. Não recebe e-mail, ID ou papel do navegador.
+ * Pode ser executado pelo editor; após o primeiro registro, não cria
+ * outro administrador. Não concede acesso a nenhuma empresa.
+ */
+function executarCadastroAdministradorInicialBaudeSaber() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) {
+    throw new Error('Outra operação está em andamento. Tente novamente.');
+  }
+
+  try {
+    const ss = obterPlanilha_();
+    const nomeAba = 'BS_PlatformAdministrators';
+    const cabecalhos = BS_CORPORATE_TABLES_[nomeAba];
+    let aba = ss.getSheetByName(nomeAba);
+
+    if (!aba) {
+      aba = ss.insertSheet(nomeAba);
+      aba.getRange(1, 1, 1, cabecalhos.length).setValues([cabecalhos]);
+      aba.setFrozenRows(1);
+      aba.getRange(1, 1, 1, cabecalhos.length).setFontWeight('bold');
+    } else {
+      const atuais = aba.getRange(1, 1, 1, cabecalhos.length)
+        .getValues()[0].map(v => String(v).trim());
+      if (!cabecalhos.every((h, i) => atuais[i] === h)) {
+        throw new Error('Cabeçalhos divergentes em ' + nomeAba + '. Nenhuma concessão foi feita.');
+      }
+    }
+
+    const emailInicial = 'lucasmjesus.93@gmail.com';
+    const contas = ss.getSheetByName('BS_Accounts');
+    if (!contas) throw new Error('Tabela BS_Accounts ausente.');
+
+    const dadosContas = contas.getDataRange().getValues();
+    const correspondencias = dadosContas.slice(1).filter(r =>
+      String(r[2] || '').trim().toLowerCase() === emailInicial
+    );
+
+    if (correspondencias.length !== 1) {
+      throw new Error('A conta informada não foi encontrada de forma única em BS_Accounts. Nenhuma concessão foi feita.');
+    }
+
+    const conta = correspondencias[0];
+    if (String(conta[4] || '').trim().toUpperCase() !== 'ACTIVE') {
+      throw new Error('A conta está inativa. Nenhuma concessão foi feita.');
+    }
+
+    const existentes = aba.getDataRange().getValues().slice(1)
+      .filter(r => r[0] || r[1]);
+
+    if (existentes.length) {
+      const jaCadastrado = existentes.some(r =>
+        String(r[1]) === String(conta[0]) &&
+        String(r[2]).toUpperCase() === 'ACTIVE'
+      );
+      if (jaCadastrado) {
+        return {
+          sucesso: true,
+          idempotente: true,
+          administradorAtivo: true,
+          mensagem: 'A conta indicada já é administradora ativa. Nenhuma alteração foi necessária.'
+        };
+      }
+      throw new Error('O cadastro inicial já foi utilizado. Nenhum outro administrador foi criado.');
+    }
+
+    const agora = new Date();
+    aba.appendRow([
+      'PADM-' + Utilities.getUuid(),
+      String(conta[0]),
+      'ACTIVE',
+      agora,
+      '',
+      '',
+      agora,
+      'Primeiro administrador da plataforma, autorizado pelo responsável do projeto.'
+    ]);
+
+    return {
+      sucesso: true,
+      idempotente: false,
+      administradorAtivo: true,
+      contaVinculada: true,
+      empresasCriadas: 0,
+      funcoesCorporativasConcedidas: 0,
+      mensagem: 'Primeiro administrador da plataforma cadastrado. Nenhuma empresa ou permissão corporativa foi criada.'
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+
+/**
+ * Auditoria somente leitura do cadastro de administradores da plataforma.
+ */
+function executarAuditoriaAdministradoresPlataforma() {
+  const ss = obterPlanilha_();
+  const aba = ss.getSheetByName('BS_PlatformAdministrators');
+  const erros = [];
+  const avisos = [];
+
+  if (!aba) {
+    erros.push('Tabela BS_PlatformAdministrators ausente.');
+  } else {
+    const headers = BS_CORPORATE_TABLES_.BS_PlatformAdministrators;
+    const atuais = aba.getRange(1, 1, 1, headers.length).getValues()[0].map(v => String(v).trim());
+    if (!headers.every((h, i) => atuais[i] === h)) erros.push('Cabeçalhos divergentes em BS_PlatformAdministrators.');
+
+    const admins = aba.getLastRow() > 1
+      ? aba.getRange(2, 1, aba.getLastRow() - 1, headers.length).getValues()
+        .filter(r => r[0] || r[1])
+      : [];
+    const contas = ss.getSheetByName('BS_Accounts');
+    const accountRows = contas && contas.getLastRow() > 1
+      ? contas.getRange(2, 1, contas.getLastRow() - 1, BS_CORPORATE_TABLES_.BS_Accounts.length).getValues()
+      : [];
+    const accountById = new Map(accountRows.map(r => [String(r[0]), r]));
+    const active = admins.filter(r => String(r[2]).toUpperCase() === 'ACTIVE');
+
+    admins.forEach(r => {
+      if (!accountById.has(String(r[1]))) erros.push('Administrador aponta para conta inexistente: ' + String(r[0]));
+      else if (String(accountById.get(String(r[1]))[4]).toUpperCase() !== 'ACTIVE') {
+        erros.push('Administrador vinculado a conta inativa: ' + String(r[0]));
+      }
+    });
+    if (active.length === 0) avisos.push('Ainda não há administrador ativo da plataforma.');
+    if (active.length > 1) avisos.push('Há mais de um administrador ativo da plataforma.');
+  }
+
+  const resultado = {
+    sucesso: erros.length === 0,
+    somenteLeitura: true,
+    administradoresAtivos: aba && aba.getLastRow() > 1
+      ? aba.getRange(2, 1, aba.getLastRow() - 1, BS_CORPORATE_TABLES_.BS_PlatformAdministrators.length)
+        .getValues().filter(r => String(r[2]).toUpperCase() === 'ACTIVE').length
+      : 0,
+    erros: erros,
+    avisos: avisos,
+    mensagem: erros.length ? 'A auditoria encontrou inconsistências.' : 'Cadastro de administradores íntegro; nenhuma planilha foi alterada.'
+  };
+  console.log(JSON.stringify(resultado, null, 2));
+  return resultado;
 }
