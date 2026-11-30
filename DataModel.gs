@@ -930,3 +930,200 @@ function prepararCatalogoPermissoesCorporativas() {
     lock.releaseLock();
   }
 }
+
+
+/**
+ * MOTOR DE AUTORIZAÇÃO CORPORATIVA — núcleo interno V1.
+ *
+ * Esta função é privada (sufixo _) e NÃO deve ser chamada diretamente pelo
+ * navegador. accountId, membershipId e contexto devem ser obtidos/validados
+ * no servidor a partir da sessão e do recurso consultado; nunca confiar em
+ * escopos enviados livremente pelo cliente.
+ *
+ * Escopos:
+ * COMPANY: empresa inteira;
+ * UNIT: unidade exata ou descendentes quando inheritance=true;
+ * TEAM: equipe exata;
+ * RESOURCE: recurso exato;
+ * SELF: somente dados da própria pessoa.
+ *
+ * A ausência de qualquer vínculo válido resulta em negação.
+ */
+function avaliarPermissaoCorporativa_(accountId, membershipId, permissionKey, context, data) {
+  const deny = reason => ({ permitido: false, motivo: reason });
+  if (!accountId || !membershipId || !permissionKey || !context) {
+    return deny('CONTEXTO_INCOMPLETO');
+  }
+
+  const tables = data || bsCarregarDadosAutorizacao_();
+  const rowById = (rows, id) => (rows || []).find(r => String(r[0]) === String(id));
+  const account = rowById(tables.BS_Accounts, accountId);
+  const membership = rowById(tables.BS_CompanyMemberships, membershipId);
+  if (!account || String(account[4]).toUpperCase() !== 'ACTIVE') return deny('CONTA_INATIVA_OU_AUSENTE');
+  if (!membership || String(membership[4]).toUpperCase() !== 'ACTIVE') return deny('VINCULO_INATIVO_OU_AUSENTE');
+  if (String(account[1]) !== String(membership[2])) return deny('CONTA_E_VINCULO_DIVERGENTES');
+
+  const now = new Date();
+  const withinDates = (start, end) => {
+    const s = start instanceof Date ? start : (start ? new Date(start) : null);
+    const e = end instanceof Date ? end : (end ? new Date(end) : null);
+    if (s && (!Number.isFinite(s.getTime()) || s.getTime() > now.getTime())) return false;
+    if (e && (!Number.isFinite(e.getTime()) || e.getTime() < now.getTime())) return false;
+    return true;
+  };
+  if (!withinDates(membership[5], membership[6])) return deny('VINCULO_FORA_DA_VIGENCIA');
+  const companyId = String(membership[1] || '');
+  if (!companyId || String(context.companyId || '') !== companyId) return deny('EMPRESA_FORA_DO_VINCULO');
+
+  const permission = (tables.BS_Permissions || []).find(r =>
+    String(r[1]) === String(permissionKey)
+  );
+  if (!permission) return deny('PERMISSAO_NAO_CADASTRADA');
+
+  const units = tables.BS_OrganizationalUnits || [];
+  const teams = tables.BS_Teams || [];
+  const isActive = value => String(value || '').toUpperCase() === 'ACTIVE';
+  const unitBelongsToCompany = id => units.some(u =>
+    String(u[0]) === String(id) && String(u[1]) === companyId && isActive(u[5])
+  );
+  const teamBelongsToCompany = id => teams.some(t =>
+    String(t[0]) === String(id) && String(t[1]) === companyId && isActive(t[4])
+  );
+  if (context.unitId && !unitBelongsToCompany(context.unitId)) return deny('UNIDADE_INVALIDA');
+  if (context.teamId && !teamBelongsToCompany(context.teamId)) return deny('EQUIPE_INVALIDA');
+
+  const assignments = (tables.BS_UserRoleAssignments || []).filter(a =>
+    String(a[0]) === String(membershipId) &&
+    String(a[4]).toUpperCase() === 'ACTIVE' &&
+    withinDates(a[2], a[3])
+  );
+  const roles = tables.BS_Roles || [];
+  const grants = tables.BS_RolePermissions || [];
+  const actorPersonId = String(membership[2] || '');
+
+  const unitIsWithin = (scopeUnitId, targetUnitId) => {
+    let current = String(targetUnitId || '');
+    const visited = new Set();
+    while (current && !visited.has(current)) {
+      if (current === String(scopeUnitId)) return true;
+      visited.add(current);
+      const unit = units.find(u =>
+        String(u[0]) === current && String(u[1]) === companyId && isActive(u[5])
+      );
+      if (!unit) return false;
+      current = String(unit[2] || '');
+    }
+    return false;
+  };
+
+  for (const assignment of assignments) {
+    const role = rowById(roles, assignment[1]);
+    if (!role || !isActive(role[5]) || String(role[1]) !== companyId) continue;
+    const roleGrants = grants.filter(g =>
+      String(g[1]) === String(role[0]) && String(g[2]) === String(permission[0])
+    );
+    for (const grant of roleGrants) {
+      const scopeType = String(grant[3] || '').toUpperCase();
+      const scopeId = String(grant[4] || '');
+      const inheritance = grant[5] === true || String(grant[5]).toUpperCase() === 'TRUE';
+      let matches = false;
+
+      if (scopeType === 'COMPANY') {
+        matches = scopeId === companyId && String(context.companyId) === companyId;
+      } else if (scopeType === 'UNIT') {
+        matches = Boolean(scopeId && context.unitId) &&
+          unitBelongsToCompany(scopeId) &&
+          (scopeId === String(context.unitId) ||
+            (inheritance && unitIsWithin(scopeId, context.unitId)));
+      } else if (scopeType === 'TEAM') {
+        matches = Boolean(scopeId && context.teamId) &&
+          scopeId === String(context.teamId) && teamBelongsToCompany(scopeId);
+      } else if (scopeType === 'RESOURCE') {
+        matches = Boolean(scopeId && context.resourceId) &&
+          scopeId === String(context.resourceId);
+      } else if (scopeType === 'SELF') {
+        matches = String(context.personId || '') === actorPersonId &&
+          (!scopeId || scopeId === actorPersonId);
+      }
+
+      if (matches) return {
+        permitido: true,
+        motivo: 'PERMISSAO_CONCEDIDA',
+        roleId: String(role[0]),
+        scopeType: scopeType,
+        scopeId: scopeId
+      };
+    }
+  }
+  return deny('NENHUMA_CONCESSAO_COMPATIVEL');
+}
+
+/** Carrega somente as tabelas necessárias ao motor; função interna. */
+function bsCarregarDadosAutorizacao_() {
+  const ss = obterPlanilha_();
+  const names = [
+    'BS_Accounts','BS_CompanyMemberships','BS_Roles',
+    'BS_UserRoleAssignments','BS_RolePermissions','BS_Permissions',
+    'BS_OrganizationalUnits','BS_Teams'
+  ];
+  const result = {};
+  names.forEach(name => {
+    const sh = ss.getSheetByName(name);
+    if (!sh) throw new Error('Tabela de autorização ausente: ' + name);
+    result[name] = sh.getLastRow() > 1
+      ? sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues()
+      : [];
+  });
+  return result;
+}
+
+/**
+ * Testes automatizados do núcleo de autorização, sem gravar na planilha.
+ * Executar manualmente no editor do Apps Script após sincronizar.
+ */
+function executarTestesMotorPermissoesCorporativas() {
+  const data = {
+    BS_Accounts: [['ACC1','P1','pessoa@exemplo.com','EMAIL_OTP','ACTIVE']],
+    BS_CompanyMemberships: [['MEM1','EMP1','P1','','ACTIVE','','']],
+    BS_Roles: [['ROLE1','EMP1','Gestor','','false','ACTIVE']],
+    BS_UserRoleAssignments: [['MEM1','ROLE1','','','ACTIVE']],
+    BS_RolePermissions: [
+      ['GR1','ROLE1','PERM1','COMPANY','EMP1',false],
+      ['GR2','ROLE1','PERM2','UNIT','U1',true],
+      ['GR3','ROLE1','PERM3','SELF','',false]
+    ],
+    BS_Permissions: [
+      ['PERM1','company.view'],['PERM2','people.view'],['PERM3','progress.self.view']
+    ],
+    BS_OrganizationalUnits: [
+      ['U1','EMP1','','Matriz','BRANCH','ACTIVE'],
+      ['U2','EMP1','U1','RH','DEPARTMENT','ACTIVE']
+    ],
+    BS_Teams: [['T1','EMP1','Equipe A','','ACTIVE']]
+  };
+  const tests = [
+    ['empresa concedida', 'company.view', {companyId:'EMP1'}, true],
+    ['herança de unidade', 'people.view', {companyId:'EMP1',unitId:'U2'}, true],
+    ['sem herança para outra empresa', 'people.view', {companyId:'EMP2',unitId:'U2'}, false],
+    ['acesso próprio', 'progress.self.view', {companyId:'EMP1',personId:'P1'}, true],
+    ['não acessa outra pessoa', 'progress.self.view', {companyId:'EMP1',personId:'P2'}, false],
+    ['permissão inexistente', 'settings.manage', {companyId:'EMP1'}, false]
+  ];
+  const results = tests.map(test => {
+    const actual = avaliarPermissaoCorporativa_('ACC1','MEM1',test[1],test[2],data).permitido;
+    return { teste:test[0], esperado:test[3], obtido:actual, aprovado:actual === test[3] };
+  });
+  const result = {
+    sucesso: results.every(r => r.aprovado),
+    somenteMemoria: true,
+    totalTestes: results.length,
+    aprovados: results.filter(r => r.aprovado).length,
+    reprovados: results.filter(r => !r.aprovado).length,
+    resultados: results,
+    mensagem: results.every(r => r.aprovado)
+      ? 'Motor básico de permissões aprovado nos testes; nenhuma planilha foi alterada.'
+      : 'Há falhas nos testes do motor de permissões.'
+  };
+  console.log(JSON.stringify(result, null, 2));
+  return result;
+}
